@@ -531,7 +531,7 @@ struct TransitionsLibraryView: View {
 
                 replayButton
                     .padding(.horizontal, 14)
-                    .padding(.bottom, 6)
+                    .padding(.vertical, 10)
             }
             .frame(width: 392)
             .frame(maxHeight: .infinity, alignment: .topLeading)

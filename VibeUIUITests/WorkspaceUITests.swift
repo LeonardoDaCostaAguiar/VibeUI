@@ -93,6 +93,7 @@ final class WorkspaceUITests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         XCTAssertTrue(replay.waitForExistence(timeout: 10))
         XCTAssertTrue(preview.waitForExistence(timeout: 10))
+        XCTAssertGreaterThanOrEqual(replay.frame.minY - preview.frame.maxY, 14)
         for appearance in ["light", "dark"] {
             app.buttons["workspace.color-mode.\(appearance)"].click()
             firstCard.click()

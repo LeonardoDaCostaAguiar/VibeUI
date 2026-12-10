@@ -115,6 +115,47 @@ struct FullScreenAnimationPreset: Identifiable, Hashable {
         case horizonPulse
         case taskProgress
         case taskCompletion
+        case metalTouchRipple
+        case metalSkeletonShimmer
+        case metalPrivacyScan
+        case metalSignalStrength
+        case metalFocusTarget
+        case metalBatteryCharge
+        case spriteKitUploadQueue
+        case spriteKitNotificationStack
+        case spriteKitDownloadFlow
+        case spriteKitTapFeedback
+        case spriteKitEmptyStateFlight
+        case coreAnimProgressTrack
+        case coreAnimToastEntrance
+        case coreAnimSkeletonRows
+        case coreAnimRadialMenu
+        case coreAnimCountdownTimer
+        case realityKitProductTurntable
+        case realityKitDevicePairing
+        case realityKitMapPin
+        case realityKitProfileOrbit
+        case realityKitSecureVault
+        case canvasReadingProgress
+        case canvasWorkflowSteps
+        case canvasTimelineScrub
+        case canvasPermissionStatus
+        case canvasPagination
+    }
+
+    var nativeRendererIndex: Int? {
+        switch engine {
+        case .metalShader:
+            return (1...10).contains(id) ? id - 1 : ((65...70).contains(id) ? id - 55 : nil)
+        case .spriteKit:
+            return (11...19).contains(id) ? id - 11 : ((71...75).contains(id) ? id - 62 : nil)
+        case .coreAnimation:
+            return (20...27).contains(id) ? id - 20 : ((76...80).contains(id) ? id - 68 : nil)
+        case .realityKit:
+            return (28...32).contains(id) ? id - 28 : ((81...85).contains(id) ? id - 76 : nil)
+        case .swiftUICanvas:
+            return nil
+        }
     }
 
     static let allPresets: [FullScreenAnimationPreset] = [
@@ -155,38 +196,50 @@ struct FullScreenAnimationPreset: Identifiable, Hashable {
         FullScreenAnimationPreset(id: 32, title: "Holographic Globe", subtitle: "Globo wireframe holografico com anel orbital", category: .realityKit3D, engine: .realityKit, kind: .realityKitHolographicGlobe),
 
         FullScreenAnimationPreset(id: 33, title: "Nordic Aurora Curtain", subtitle: "Cortinas luminosas inspiradas na aurora boreal", category: .aurora, engine: .swiftUICanvas, kind: .nordicAuroraCurtain),
-        FullScreenAnimationPreset(id: 34, title: "Solaris Mesh Gradient", subtitle: "Gradiente em malha dinamica de alta vibracao", category: .mesh, engine: .swiftUICanvas, kind: .solarisMeshGradient),
         FullScreenAnimationPreset(id: 35, title: "Orbital Gyroscope Rings", subtitle: "Aneis concentricos em rotacao harmonica", category: .kinetic, engine: .swiftUICanvas, kind: .orbitalGyroscopeRings),
-        FullScreenAnimationPreset(id: 36, title: "Deep Ocean Caustics", subtitle: "Reflexos submarinos em movimento continuo", category: .mesh, engine: .swiftUICanvas, kind: .deepOceanCaustics),
-        FullScreenAnimationPreset(id: 37, title: "Chromatic Prism Beams", subtitle: "Feixes cromaticos cruzados com interferencia", category: .aurora, engine: .swiftUICanvas, kind: .chromaticPrismBeams),
         FullScreenAnimationPreset(id: 38, title: "Nebula Starfield Pulse", subtitle: "Campo estelar pulsante em profundidade", category: .particles, engine: .swiftUICanvas, kind: .nebulaStarfieldPulse),
-        FullScreenAnimationPreset(id: 39, title: "Chrono Perspective Grid", subtitle: "Grade em perspectiva com horizonte animado", category: .kinetic, engine: .swiftUICanvas, kind: .chronoPerspectiveGrid),
         FullScreenAnimationPreset(id: 40, title: "Liquid Mercury Blobs", subtitle: "Massas liquidas que se fundem e separam", category: .mesh, engine: .swiftUICanvas, kind: .liquidMercuryBlobs),
-        FullScreenAnimationPreset(id: 41, title: "Topographic Contour Flow", subtitle: "Curvas topograficas em fluxo continuo", category: .kinetic, engine: .swiftUICanvas, kind: .topographicContourFlow),
-        FullScreenAnimationPreset(id: 42, title: "DNA Double Helix", subtitle: "Fita dupla helicoidal com nos luminosos", category: .kinetic, engine: .swiftUICanvas, kind: .dnaDoubleHelix),
-        FullScreenAnimationPreset(id: 43, title: "Kaleidoscopic Mandala", subtitle: "Simetria radial caleidoscopica em rotacao", category: .particles, engine: .swiftUICanvas, kind: .kaleidoscopicMandala),
-        FullScreenAnimationPreset(id: 44, title: "Isometric Wave Blocks", subtitle: "Blocos isometricos elevados em onda", category: .kinetic, engine: .swiftUICanvas, kind: .isometricWaveBlocks),
-        FullScreenAnimationPreset(id: 45, title: "Synthwave Horizon Sun", subtitle: "Disco solar com faixas horizontais em gradiente", category: .aurora, engine: .swiftUICanvas, kind: .synthwaveHorizonSun),
-        FullScreenAnimationPreset(id: 46, title: "Magnetic Field Lines", subtitle: "Linhas de campo magnetico fluindo entre polos", category: .mesh, engine: .swiftUICanvas, kind: .magneticFieldLines),
-        FullScreenAnimationPreset(id: 47, title: "Bioluminescent Plankton", subtitle: "Particulas bioluminescentes em deriva suave", category: .particles, engine: .swiftUICanvas, kind: .bioluminescentPlankton),
-        FullScreenAnimationPreset(id: 48, title: "Stained Glass Voronoi", subtitle: "Celulas facetadas com brilho interno", category: .mesh, engine: .swiftUICanvas, kind: .stainedGlassVoronoi),
-        FullScreenAnimationPreset(id: 49, title: "Laser Matrix Rain", subtitle: "Colunas luminosas descendentes em ritmo", category: .particles, engine: .swiftUICanvas, kind: .laserMatrixRain),
-        FullScreenAnimationPreset(id: 50, title: "Solar Flare Corona", subtitle: "Coroa solar com erupcoes radiais suaves", category: .aurora, engine: .swiftUICanvas, kind: .solarFlareCorona),
-        FullScreenAnimationPreset(id: 51, title: "Silk Ribbon Weave", subtitle: "Fitas de seda entrelacadas em movimento", category: .mesh, engine: .swiftUICanvas, kind: .silkRibbonWeave),
-        FullScreenAnimationPreset(id: 52, title: "Quantum Wave Interference", subtitle: "Padrao de interferencia de ondas sobrepostas", category: .kinetic, engine: .swiftUICanvas, kind: .quantumWaveInterference),
-        FullScreenAnimationPreset(id: 53, title: "Rive State Machine Orb", subtitle: "Nucleo animado com estados pulsantes", category: .particles, engine: .swiftUICanvas, kind: .openSourceRiveStateMachineOrb),
-        FullScreenAnimationPreset(id: 54, title: "Card Flip Transition", subtitle: "Plano de cartao com giro continuo em perspectiva", category: .kinetic, engine: .swiftUICanvas, kind: .openSourceCardFlipTransition),
-        FullScreenAnimationPreset(id: 55, title: "Ramotion Folding Tab", subtitle: "Segmentos dobraveis com ritmo elastico", category: .kinetic, engine: .swiftUICanvas, kind: .openSourceRamotionFoldingTab),
-        FullScreenAnimationPreset(id: 56, title: "Liquid Backsplash Pill", subtitle: "Ondulacao organica de fundo em capsula", category: .mesh, engine: .swiftUICanvas, kind: .openSourceLiquidBacksplashPill),
-        FullScreenAnimationPreset(id: 57, title: "Path Morph Shape", subtitle: "Morfismo continuo entre geometrias de path", category: .mesh, engine: .swiftUICanvas, kind: .openSourcePathMorphShape),
-        FullScreenAnimationPreset(id: 58, title: "Vibrancy Blur Stack", subtitle: "Camadas translucidas em profundidade dinamica", category: .aurora, engine: .swiftUICanvas, kind: .openSourceVibrancyBlurStack),
-        FullScreenAnimationPreset(id: 59, title: "Folding Cell Ticket", subtitle: "Dobra escalonada em camadas editoriais", category: .kinetic, engine: .swiftUICanvas, kind: .openSourceFoldingCellTicket),
-        FullScreenAnimationPreset(id: 60, title: "Hero Zoom Transition", subtitle: "Expansao central continua em tela cheia", category: .particles, engine: .swiftUICanvas, kind: .openSourceHeroZoomTransition),
-        FullScreenAnimationPreset(id: 61, title: "Fluid Tab Indicator", subtitle: "Indicador fluido oscilante em trilho horizontal", category: .mesh, engine: .swiftUICanvas, kind: .openSourceFluidTabIndicator),
-        FullScreenAnimationPreset(id: 62, title: "Aurora Horizon Pulse", subtitle: "Pulso horizontal de luz em horizonte", category: .aurora, engine: .swiftUICanvas, kind: .horizonPulse),
         FullScreenAnimationPreset(id: 63, title: "Task Progress", subtitle: "Progresso animado para sincronização e envio de arquivos", category: .kinetic, engine: .swiftUICanvas, kind: .taskProgress),
-        FullScreenAnimationPreset(id: 64, title: "Task Completion", subtitle: "Confirmação visual para tarefas concluídas", category: .particles, engine: .swiftUICanvas, kind: .taskCompletion)
+        FullScreenAnimationPreset(id: 64, title: "Task Completion", subtitle: "Confirmação visual para tarefas concluídas", category: .particles, engine: .swiftUICanvas, kind: .taskCompletion),
+        FullScreenAnimationPreset(id: 65, title: "Touch Target Ripple", subtitle: "Ondas de toque para destacar áreas interativas", category: .metalShaders, engine: .metalShader, kind: .metalTouchRipple),
+        FullScreenAnimationPreset(id: 66, title: "Skeleton Shimmer", subtitle: "Brilho de carregamento em blocos de conteúdo", category: .metalShaders, engine: .metalShader, kind: .metalSkeletonShimmer),
+        FullScreenAnimationPreset(id: 67, title: "Privacy Face Scan", subtitle: "Varredura visual de autenticação segura", category: .metalShaders, engine: .metalShader, kind: .metalPrivacyScan),
+        FullScreenAnimationPreset(id: 68, title: "Signal Strength", subtitle: "Ondas de sinal para estado de conexão", category: .metalShaders, engine: .metalShader, kind: .metalSignalStrength),
+        FullScreenAnimationPreset(id: 69, title: "Focus Target", subtitle: "Alvo animado para orientar o foco de entrada", category: .metalShaders, engine: .metalShader, kind: .metalFocusTarget),
+        FullScreenAnimationPreset(id: 70, title: "Battery Charge", subtitle: "Carga progressiva com fluxo de energia", category: .metalShaders, engine: .metalShader, kind: .metalBatteryCharge),
+        FullScreenAnimationPreset(id: 71, title: "Upload Queue", subtitle: "Arquivos avançando em uma fila de envio", category: .spriteKitPhysics, engine: .spriteKit, kind: .spriteKitUploadQueue),
+        FullScreenAnimationPreset(id: 72, title: "Notification Stack", subtitle: "Avisos organizados em uma pilha legível", category: .spriteKitPhysics, engine: .spriteKit, kind: .spriteKitNotificationStack),
+        FullScreenAnimationPreset(id: 73, title: "Download Flow", subtitle: "Pacotes de dados descendo até o dispositivo", category: .spriteKitPhysics, engine: .spriteKit, kind: .spriteKitDownloadFlow),
+        FullScreenAnimationPreset(id: 74, title: "Tap Feedback", subtitle: "Resposta física imediata ao toque", category: .spriteKitPhysics, engine: .spriteKit, kind: .spriteKitTapFeedback),
+        FullScreenAnimationPreset(id: 75, title: "Empty State Flight", subtitle: "Avião de papel revelando uma tela vazia", category: .spriteKitPhysics, engine: .spriteKit, kind: .spriteKitEmptyStateFlight),
+        FullScreenAnimationPreset(id: 76, title: "Progress Track", subtitle: "Progresso segmentado para tarefas longas", category: .coreAnimation, engine: .coreAnimation, kind: .coreAnimProgressTrack),
+        FullScreenAnimationPreset(id: 77, title: "Toast Entrance", subtitle: "Confirmação que entra e sai sem ocultar conteúdo", category: .coreAnimation, engine: .coreAnimation, kind: .coreAnimToastEntrance),
+        FullScreenAnimationPreset(id: 78, title: "Skeleton Rows", subtitle: "Linhas de conteúdo com carregamento escalonado", category: .coreAnimation, engine: .coreAnimation, kind: .coreAnimSkeletonRows),
+        FullScreenAnimationPreset(id: 79, title: "Radial Quick Actions", subtitle: "Ações rápidas que se expandem ao redor do controle", category: .coreAnimation, engine: .coreAnimation, kind: .coreAnimRadialMenu),
+        FullScreenAnimationPreset(id: 80, title: "Countdown Timer", subtitle: "Contagem visual circular com término claro", category: .coreAnimation, engine: .coreAnimation, kind: .coreAnimCountdownTimer),
+        FullScreenAnimationPreset(id: 81, title: "Product Turntable", subtitle: "Produto 3D giratório para inspeção visual", category: .realityKit3D, engine: .realityKit, kind: .realityKitProductTurntable),
+        FullScreenAnimationPreset(id: 82, title: "Device Pairing", subtitle: "Dispositivos aproximando-se para emparelhamento", category: .realityKit3D, engine: .realityKit, kind: .realityKitDevicePairing),
+        FullScreenAnimationPreset(id: 83, title: "Map Pin Drop", subtitle: "Pino 3D que marca um local com precisão", category: .realityKit3D, engine: .realityKit, kind: .realityKitMapPin),
+        FullScreenAnimationPreset(id: 84, title: "Profile Orbit", subtitle: "Perfis conectados ao redor de uma pessoa", category: .realityKit3D, engine: .realityKit, kind: .realityKitProfileOrbit),
+        FullScreenAnimationPreset(id: 85, title: "Secure Vault", subtitle: "Cofre 3D que abre após autenticação", category: .realityKit3D, engine: .realityKit, kind: .realityKitSecureVault),
+        FullScreenAnimationPreset(id: 86, title: "Reading Progress", subtitle: "Indicador de leitura acompanha o conteúdo", category: .kinetic, engine: .swiftUICanvas, kind: .canvasReadingProgress),
+        FullScreenAnimationPreset(id: 87, title: "Workflow Steps", subtitle: "Etapas sequenciais com estado atual evidente", category: .kinetic, engine: .swiftUICanvas, kind: .canvasWorkflowSteps),
+        FullScreenAnimationPreset(id: 88, title: "Timeline Scrubber", subtitle: "Controle de reprodução com posição e capítulos", category: .kinetic, engine: .swiftUICanvas, kind: .canvasTimelineScrub),
+        FullScreenAnimationPreset(id: 89, title: "Permission Status", subtitle: "Estados de permissão em uma trilha de decisão", category: .kinetic, engine: .swiftUICanvas, kind: .canvasPermissionStatus),
+        FullScreenAnimationPreset(id: 90, title: "Pagination", subtitle: "Navegação de páginas com posição selecionada", category: .kinetic, engine: .swiftUICanvas, kind: .canvasPagination)
     ]
+
+    private static let legacyPresetIDAliases: [Int: Int] = [
+        34: 40, 36: 40, 46: 40, 48: 40, 51: 40, 56: 40, 57: 40, 61: 40,
+        37: 33, 45: 33, 50: 33, 58: 33, 62: 33,
+        39: 35, 41: 35, 42: 35, 44: 35, 52: 35, 54: 35, 55: 35, 59: 35,
+        43: 38, 47: 38, 49: 38, 53: 38, 60: 38
+    ]
+
+    static func preset(forID id: Int) -> FullScreenAnimationPreset? {
+        let canonicalID = legacyPresetIDAliases[id] ?? id
+        return allPresets.first { $0.id == canonicalID }
+    }
 }
 
 struct MicroInteractionPreset: Identifiable, Hashable {
@@ -939,7 +992,7 @@ final class StudioViewModel: ObservableObject {
             guard saved.version == SavedWorkspace.currentVersion else { throw SavedWorkspaceError.unsupportedVersion }
             switch saved.content {
             case let .animation(id, duration, speed):
-                guard let preset = FullScreenAnimationPreset.allPresets.first(where: { $0.id == id }),
+                guard let preset = FullScreenAnimationPreset.preset(forID: id),
                       duration.isFinite, (0.1...1.0).contains(duration), speed.isFinite, speed > 0 else {
                     throw SavedWorkspaceError.invalidContent
                 }

@@ -49,7 +49,7 @@ struct FullScreenAnimationsStageView: View {
         .sensoryFeedback(.selection, trigger: viewModel.selectedAnimation.id)
         .onAppear {
             if let first = filteredPresets.first {
-                viewModel.selectedAnimation = first
+                viewModel.triggerAnimation(first)
             }
         }
     }
@@ -177,7 +177,7 @@ struct FullScreenAnimationsStageView: View {
 
         switch preset.engine {
         case .metalShader:
-            let modeIndex = max(0, min(9, (preset.id - 1) % 10))
+            let modeIndex = preset.nativeRendererIndex ?? 0
             MetalShaderCanvasView(
                 mode: MetalShaderCanvasView.ShaderMode(rawValue: modeIndex) ?? .liquidGlassRefraction,
                 colors: colors,
@@ -185,7 +185,7 @@ struct FullScreenAnimationsStageView: View {
                 isPlaying: playing
             )
         case .spriteKit:
-            let sceneIndex = max(0, min(8, (preset.id - 11) % 9))
+            let sceneIndex = preset.nativeRendererIndex ?? 0
             SpriteKitPhysicsStageView(
                 kind: SpriteKitPhysicsStageView.SceneKind(rawValue: sceneIndex) ?? .orbitalOrbs,
                 colors: colors,
@@ -193,7 +193,7 @@ struct FullScreenAnimationsStageView: View {
                 isPlaying: playing
             )
         case .coreAnimation:
-            let layerIndex = max(0, (preset.id - 20) % 8)
+            let layerIndex = preset.nativeRendererIndex ?? 0
             if let layerPreset = CoreAnimationLayerStageView.LayerPreset(rawValue: layerIndex)
                 ?? CoreAnimationLayerStageView.LayerPreset(rawValue: 0) {
                 CoreAnimationLayerStageView(
@@ -212,7 +212,7 @@ struct FullScreenAnimationsStageView: View {
                 )
             }
         case .realityKit:
-            let spatialIndex = max(0, min(4, (preset.id - 28) % 5))
+            let spatialIndex = preset.nativeRendererIndex ?? 0
             RealityKitSpatialStageView(
                 preset: RealityKitSpatialStageView.SpatialPreset(rawValue: spatialIndex) ?? .glassTorusKnot,
                 colors: colors,
@@ -480,6 +480,11 @@ struct FullScreenAnimationsStageView: View {
             let fullRect = CGRect(origin: .zero, size: size)
             context.fill(Path(fullRect), with: .color(backgroundColor))
 
+            if (86...90).contains(preset.id) {
+                drawUtilityMotion(in: &context, size: size, time: time, palette: palette)
+                return
+            }
+
             let phase: Double = Double(preset.kind.rawValue) * 0.75
             let variation = preset.kind.rawValue
             switch preset.category {
@@ -494,6 +499,103 @@ struct FullScreenAnimationsStageView: View {
             case .metalShaders, .spriteKitPhysics, .coreAnimation, .realityKit3D:
                 drawFluidMesh(in: &context, size: size, time: time, phase: phase, variation: variation, palette: palette)
             }
+        }
+
+        private func drawUtilityMotion(
+            in context: inout GraphicsContext,
+            size: CGSize,
+            time: Double,
+            palette: [Color]
+        ) {
+            let centerY = size.height * 0.5
+            let accent = palette[0]
+            let secondary = palette[1 % palette.count]
+            let third = palette[2 % palette.count]
+            let panel = CGRect(x: size.width * 0.12, y: centerY - 92, width: size.width * 0.76, height: 184)
+            context.fill(Path(roundedRect: panel, cornerRadius: 22), with: .color(.white.opacity(0.08)))
+            context.stroke(Path(roundedRect: panel, cornerRadius: 22), with: .color(.white.opacity(0.18)), lineWidth: 1)
+
+            switch preset.kind {
+            case .canvasReadingProgress:
+                let fraction = 0.16 + (sin(time * 0.55) * 0.5 + 0.5) * 0.78
+                drawTrack(in: &context, rect: CGRect(x: panel.minX + 24, y: centerY - 18, width: panel.width - 48, height: 8), fraction: fraction, color: accent)
+                drawTextLine(in: &context, from: CGPoint(x: panel.minX + 24, y: centerY - 42), to: CGPoint(x: panel.maxX - 56, y: centerY - 42), color: .white.opacity(0.78), width: 7)
+                drawTextLine(in: &context, from: CGPoint(x: panel.minX + 24, y: centerY + 10), to: CGPoint(x: panel.maxX - 42, y: centerY + 10), color: .white.opacity(0.38), width: 5)
+                drawTextLine(in: &context, from: CGPoint(x: panel.minX + 24, y: centerY + 30), to: CGPoint(x: panel.maxX - 70, y: centerY + 30), color: .white.opacity(0.38), width: 5)
+            case .canvasWorkflowSteps:
+                let step = Int(time * 0.42) % 4
+                let y = centerY - 34
+                var connector = Path()
+                connector.move(to: CGPoint(x: panel.minX + 34, y: y))
+                connector.addLine(to: CGPoint(x: panel.maxX - 34, y: y))
+                context.stroke(connector, with: .color(.white.opacity(0.25)), lineWidth: 3)
+                for index in 0..<4 {
+                    let point = CGPoint(x: panel.minX + 34 + CGFloat(index) * (panel.width - 68) / 3, y: y)
+                    let completed = index <= step
+                    let radius: CGFloat = index == step ? 13 : 10
+                    let dot = Path(ellipseIn: CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2))
+                    context.fill(dot, with: .color(completed ? accent : .white.opacity(0.22)))
+                    context.stroke(dot, with: .color(.white.opacity(0.8)), lineWidth: 1.5)
+                    drawTextLine(in: &context, from: CGPoint(x: point.x - 18, y: y + 34), to: CGPoint(x: point.x + 18, y: y + 34), color: completed ? .white.opacity(0.8) : .white.opacity(0.3), width: 4)
+                }
+            case .canvasTimelineScrub:
+                let fraction = time.truncatingRemainder(dividingBy: 8) / 8
+                let track = CGRect(x: panel.minX + 26, y: centerY - 5, width: panel.width - 52, height: 5)
+                drawTrack(in: &context, rect: track, fraction: fraction, color: accent)
+                for index in 0..<5 {
+                    let point = CGPoint(x: track.minX + CGFloat(index) * track.width / 4, y: track.midY)
+                    let marker = Path(ellipseIn: CGRect(x: point.x - 3, y: point.y - 3, width: 6, height: 6))
+                    context.fill(marker, with: .color(.white.opacity(0.7)))
+                }
+                let thumbX = track.minX + track.width * fraction
+                let thumb = Path(ellipseIn: CGRect(x: thumbX - 10, y: track.midY - 10, width: 20, height: 20))
+                context.fill(thumb, with: .color(.white))
+                drawTextLine(in: &context, from: CGPoint(x: panel.minX + 28, y: centerY - 34), to: CGPoint(x: panel.minX + 94, y: centerY - 34), color: .white.opacity(0.65), width: 5)
+                drawTextLine(in: &context, from: CGPoint(x: panel.maxX - 92, y: centerY - 34), to: CGPoint(x: panel.maxX - 28, y: centerY - 34), color: .white.opacity(0.65), width: 5)
+            case .canvasPermissionStatus:
+                let active = Int(time * 0.6) % 3
+                for index in 0..<3 {
+                    let row = CGRect(x: panel.minX + 20, y: centerY - 54 + CGFloat(index) * 46, width: panel.width - 40, height: 34)
+                    context.fill(Path(roundedRect: row, cornerRadius: 10), with: .color(.white.opacity(index == active ? 0.13 : 0.05)))
+                    let status = CGRect(x: row.minX + 9, y: row.midY - 6, width: 12, height: 12)
+                    context.fill(Path(ellipseIn: status), with: .color([accent, secondary, third][index].opacity(index <= active ? 0.9 : 0.4)))
+                    drawTextLine(in: &context, from: CGPoint(x: row.minX + 32, y: row.midY), to: CGPoint(x: row.maxX - 40, y: row.midY), color: .white.opacity(index <= active ? 0.7 : 0.3), width: 5)
+                    if index < active {
+                        var check = Path()
+                        check.move(to: CGPoint(x: row.maxX - 25, y: row.midY))
+                        check.addLine(to: CGPoint(x: row.maxX - 21, y: row.midY + 4))
+                        check.addLine(to: CGPoint(x: row.maxX - 14, y: row.midY - 5))
+                        context.stroke(check, with: .color(.white.opacity(0.85)), style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                    }
+                }
+            case .canvasPagination:
+                let active = Int(time * 0.5) % 5
+                let gap: CGFloat = 38
+                for index in 0..<5 {
+                    let point = CGPoint(x: size.width * 0.5 + (CGFloat(index) - 2) * gap, y: centerY)
+                    let diameter: CGFloat = index == active ? 24 : 14
+                    let dot = Path(ellipseIn: CGRect(x: point.x - diameter / 2, y: point.y - diameter / 2, width: diameter, height: diameter))
+                    context.fill(dot, with: .color(index == active ? accent : .white.opacity(0.3)))
+                }
+                let haloCenter = CGPoint(x: size.width * 0.5 + (CGFloat(active) - 2) * gap, y: centerY)
+                let halo = Path(ellipseIn: CGRect(x: haloCenter.x - 20, y: haloCenter.y - 20, width: 40, height: 40))
+                context.stroke(halo, with: .color(accent.opacity(0.38)), lineWidth: 1.5)
+            default:
+                break
+            }
+        }
+
+        private func drawTrack(in context: inout GraphicsContext, rect: CGRect, fraction: Double, color: Color) {
+            context.fill(Path(roundedRect: rect, cornerRadius: rect.height / 2), with: .color(.white.opacity(0.16)))
+            let filled = CGRect(x: rect.minX, y: rect.minY, width: max(rect.height, rect.width * fraction), height: rect.height)
+            context.fill(Path(roundedRect: filled, cornerRadius: rect.height / 2), with: .color(color))
+        }
+
+        private func drawTextLine(in context: inout GraphicsContext, from start: CGPoint, to end: CGPoint, color: Color, width: CGFloat) {
+            var line = Path()
+            line.move(to: start)
+            line.addLine(to: end)
+            context.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round))
         }
 
         private func drawAuroraCurtains(

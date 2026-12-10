@@ -38,6 +38,12 @@ struct MetalShaderCanvasView: NSViewRepresentable {
         case chromaticTesseract = 7
         case curlFluidTurbulence = 8
         case supernovaHorizon = 9
+        case touchTargetRipple = 10
+        case skeletonShimmer = 11
+        case privacyFaceScan = 12
+        case signalStrength = 13
+        case focusTarget = 14
+        case batteryCharge = 15
     }
 
     let mode: ShaderMode
@@ -97,6 +103,10 @@ struct MetalShaderCanvasView: NSViewRepresentable {
         private var pipelineState: MTLRenderPipelineState?
         private var accumulatedTime: Double = 0
         private var lastFrameTime: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()
+
+        var isPipelineReady: Bool {
+            pipelineState != nil
+        }
 
         struct Uniforms {
             var time: Float
@@ -316,7 +326,7 @@ struct MetalShaderCanvasView: NSViewRepresentable {
                     col = mix(c0, c1, rib);
                     col = mix(col, c2, rib2 * 0.75);
                     col += c3 * pow(rib * rib2, 3.0) * 0.85;
-                } else {
+                } else if (m == 9) {
                     float r = length(p);
                     float a = atan2(p.y, p.x);
                     float disk = exp(-abs(r - 0.24) * 18.0);
@@ -326,6 +336,61 @@ struct MetalShaderCanvasView: NSViewRepresentable {
                     float3 glowCol = mix(c1, c2, 0.5 + 0.5 * swirl) * disk * 1.35;
                     glowCol += c3 * jets * 0.85 + c0 * (0.045 / (r + 0.05));
                     col = glowCol * horizon;
+                } else if (m == 10) {
+                    float d = length(p - ptr);
+                    float ripple = 0.5 + 0.5 * cos(d * 34.0 - t * 5.0);
+                    float envelope = exp(-d * 1.7);
+                    float core = exp(-d * 14.0);
+                    col = mix(c0 * 0.12, c1, ripple * envelope * 0.45);
+                    col += c2 * smoothstep(0.94, 1.0, ripple) * envelope * 0.8;
+                    col += c3 * core * (0.65 + 0.35 * sin(t * 3.0));
+                } else if (m == 11) {
+                    float2 cell = float2(uv.x * 5.0, uv.y * 11.0);
+                    float row = floor(cell.y);
+                    float2 local = fract(cell);
+                    float longLine = step(0.2, local.x) * (1.0 - step(0.82, local.x));
+                    float shortLine = step(0.2, local.x) * (1.0 - step(0.48, local.x));
+                    float shape = (row < 3.0 ? longLine : shortLine) * (1.0 - step(0.68, local.y));
+                    float shimmer = exp(-abs(fract(uv.x * 1.5 - t * 0.35) - 0.5) * 18.0);
+                    col = mix(c0 * 0.12, c1 * 0.38, shape);
+                    col += c2 * shimmer * shape * 0.7;
+                } else if (m == 12) {
+                    float2 q = p * float2(0.82, 1.15);
+                    float face = 1.0 - smoothstep(0.36, 0.42, length(q));
+                    float scanY = fract(t * 0.22) * 1.5 - 0.75;
+                    float scan = exp(-abs(p.y - scanY) * 90.0);
+                    float grid = step(0.96, fract((p.x + 0.5) * 26.0)) + step(0.96, fract((p.y + 0.5) * 26.0));
+                    float eye = exp(-length(p - float2(-0.12, 0.07)) * 48.0) + exp(-length(p - float2(0.12, 0.07)) * 48.0);
+                    col = mix(c0 * 0.08, c1 * 0.34, face);
+                    col += c2 * scan * face * 1.6 + c3 * eye * face * 0.9;
+                    col += c2 * grid * face * 0.12;
+                } else if (m == 13) {
+                    float angle = atan2(p.y, p.x);
+                    float radius = length(p);
+                    float wave = 0.5 + 0.5 * sin(radius * 28.0 - t * 4.0);
+                    float rings = exp(-abs(fract(radius * 5.0 - t * 0.25) - 0.5) * 32.0);
+                    float spokes = pow(saturate(cos(angle * 8.0 + t * 0.8)), 12.0);
+                    col = mix(c0 * 0.1, c1, wave * 0.22);
+                    col += c2 * rings * exp(-radius * 1.5) * 0.75;
+                    col += c3 * spokes * (1.0 - smoothstep(0.12, 0.58, radius)) * 0.85;
+                } else if (m == 14) {
+                    float2 q = abs(p) - float2(0.34, 0.42);
+                    float corner = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+                    float dash = step(0.32, fract((atan2(p.y, p.x) + t * 0.45) * 5.0));
+                    float bracket = exp(-abs(corner) * 70.0) * (1.0 - dash);
+                    float pulse = 0.55 + 0.45 * sin(t * 2.2);
+                    col = c0 * 0.08 + c1 * bracket * pulse * 1.6;
+                    col += c2 * exp(-length(p) * 8.0) * 0.16;
+                } else {
+                    float2 q = p * float2(0.75, 1.2);
+                    float body = step(abs(q.y), 0.16) * step(abs(q.x), 0.34);
+                    float terminal = step(abs(q.x - 0.39), 0.045) * step(abs(q.y), 0.07);
+                    float charge = 0.18 + 0.78 * (0.5 + 0.5 * sin(t * 0.65));
+                    float fill = step(abs(q.x + 0.34 - charge * 0.68), charge * 0.68) * body;
+                    float flow = 0.5 + 0.5 * sin(q.x * 38.0 - t * 5.0);
+                    col = c0 * 0.08 + c1 * body * 0.22;
+                    col += c2 * terminal * 0.65 + mix(c1, c3, flow) * fill * 0.82;
+                    col += c3 * exp(-abs(q.x + 0.34 - charge * 0.68) * 18.0) * fill * 0.28;
                 }
 
                 return float4(saturate(col), 1.0);
@@ -407,6 +472,11 @@ struct SpriteKitPhysicsStageView: View {
         case softBodyJelly = 6
         case pendulumWave = 7
         case zeroGCrystalShatter = 8
+        case uploadQueue = 9
+        case notificationStack = 10
+        case downloadFlow = 11
+        case tapFeedback = 12
+        case emptyStateFlight = 13
     }
 
     let kind: SceneKind
@@ -461,6 +531,16 @@ final class InteractivePhysicsScene: SKScene {
             setupPendulumWave()
         case .zeroGCrystalShatter:
             setupZeroGCrystalShatter()
+        case .uploadQueue:
+            setupUploadQueue()
+        case .notificationStack:
+            setupNotificationStack()
+        case .downloadFlow:
+            setupDownloadFlow()
+        case .tapFeedback:
+            setupTapFeedback()
+        case .emptyStateFlight:
+            setupEmptyStateFlight()
         }
     }
 
@@ -782,6 +862,194 @@ final class InteractivePhysicsScene: SKScene {
         }
     }
 
+    private func setupUploadQueue() {
+        let centerX = size.width * 0.5
+        let trackY = size.height * 0.34
+        let track = SKShapeNode(rectOf: CGSize(width: size.width * 0.72, height: 8), cornerRadius: 4)
+        track.position = CGPoint(x: centerX, y: trackY)
+        track.fillColor = nsColors[0].withAlphaComponent(0.35)
+        track.strokeColor = .clear
+        addChild(track)
+
+        for index in 0..<4 {
+            let card = SKShapeNode(rectOf: CGSize(width: size.width * 0.22, height: 74), cornerRadius: 12)
+            card.position = CGPoint(x: centerX, y: size.height * 0.55)
+            card.fillColor = nsColors[index % nsColors.count].withAlphaComponent(0.34)
+            card.strokeColor = NSColor.white.withAlphaComponent(0.65)
+            card.lineWidth = 1.5
+            let fileLine = SKShapeNode(rectOf: CGSize(width: 24, height: 3), cornerRadius: 1.5)
+            fileLine.fillColor = .white.withAlphaComponent(0.8)
+            fileLine.strokeColor = .clear
+            fileLine.position = CGPoint(x: -10, y: 8)
+            card.addChild(fileLine)
+            let progress = SKShapeNode(rectOf: CGSize(width: size.width * 0.14, height: 4), cornerRadius: 2)
+            progress.fillColor = .white.withAlphaComponent(0.28)
+            progress.strokeColor = .clear
+            progress.position = CGPoint(x: 0, y: -18)
+            card.addChild(progress)
+            let fill = SKShapeNode(rectOf: CGSize(width: size.width * 0.11, height: 4), cornerRadius: 2)
+            fill.fillColor = nsColors[index % nsColors.count]
+            fill.strokeColor = .clear
+            fill.position = CGPoint(x: -size.width * 0.07, y: -18)
+            card.addChild(fill)
+            fill.run(.repeatForever(.sequence([.scaleX(to: 0.25, duration: 1.2), .scaleX(to: 1, duration: 1.2)])))
+            let wait = SKAction.wait(forDuration: Double(index) * 0.42)
+            let move = SKAction.sequence([
+                .moveTo(x: size.width * 0.22, duration: 1.25),
+                .moveTo(x: centerX, duration: 0.01)
+            ])
+            card.run(.repeatForever(.sequence([wait, move])))
+            addChild(card)
+        }
+    }
+
+    private func setupNotificationStack() {
+        let center = CGPoint(x: size.width * 0.5, y: size.height * 0.52)
+        for index in 0..<3 {
+            let card = SKShapeNode(rectOf: CGSize(width: size.width * 0.68, height: 74), cornerRadius: 14)
+            card.position = CGPoint(x: center.x, y: center.y + CGFloat(index) * 30)
+            card.zPosition = CGFloat(index)
+            card.fillColor = nsColors[index % nsColors.count].withAlphaComponent(0.3)
+            card.strokeColor = NSColor.white.withAlphaComponent(0.55)
+            card.lineWidth = 1.4
+            let icon = SKShapeNode(circleOfRadius: 11)
+            icon.fillColor = nsColors[index % nsColors.count]
+            icon.strokeColor = .clear
+            icon.position = CGPoint(x: -size.width * 0.24, y: 8)
+            card.addChild(icon)
+            for lineIndex in 0..<2 {
+                let line = SKShapeNode(rectOf: CGSize(width: size.width * (lineIndex == 0 ? 0.3 : 0.22), height: 4), cornerRadius: 2)
+                line.fillColor = .white.withAlphaComponent(lineIndex == 0 ? 0.85 : 0.45)
+                line.strokeColor = .clear
+                line.position = CGPoint(x: 8, y: CGFloat(10 - lineIndex * 14))
+                card.addChild(line)
+            }
+            card.run(.repeatForever(.sequence([
+                .wait(forDuration: Double(index) * 0.28),
+                .moveBy(x: 0, y: 12, duration: 0.85),
+                .fadeAlpha(to: 0.55, duration: 0.85),
+                .moveBy(x: 0, y: -12, duration: 0.85),
+                .fadeAlpha(to: 1, duration: 0.85)
+            ])))
+            addChild(card)
+        }
+    }
+
+    private func setupDownloadFlow() {
+        let centerX = size.width * 0.5
+        let device = SKShapeNode(rectOf: CGSize(width: size.width * 0.46, height: 74), cornerRadius: 16)
+        device.position = CGPoint(x: centerX, y: size.height * 0.23)
+        device.fillColor = nsColors[0].withAlphaComponent(0.24)
+        device.strokeColor = NSColor.white.withAlphaComponent(0.72)
+        device.lineWidth = 2
+        addChild(device)
+        let downloadArrow = SKShapeNode()
+        let arrowPath = CGMutablePath()
+        arrowPath.move(to: CGPoint(x: centerX, y: size.height * 0.28))
+        arrowPath.addLine(to: CGPoint(x: centerX, y: size.height * 0.18))
+        arrowPath.move(to: CGPoint(x: centerX - 10, y: size.height * 0.20))
+        arrowPath.addLine(to: CGPoint(x: centerX, y: size.height * 0.18))
+        arrowPath.addLine(to: CGPoint(x: centerX + 10, y: size.height * 0.20))
+        downloadArrow.path = arrowPath
+        downloadArrow.strokeColor = nsColors[1 % nsColors.count]
+        downloadArrow.lineWidth = 4
+        downloadArrow.lineCap = .round
+        addChild(downloadArrow)
+        let emitter = SKEmitterNode()
+        emitter.position = CGPoint(x: centerX, y: size.height * 0.83)
+        emitter.particleBirthRate = 8
+        emitter.particleLifetime = 3.5
+        emitter.particleSpeed = 100
+        emitter.emissionAngle = -.pi / 2
+        emitter.emissionAngleRange = .pi / 7
+        emitter.particleScale = 0.24
+        emitter.particleScaleRange = 0.12
+        emitter.particleColor = nsColors[2 % nsColors.count]
+        emitter.particleColorBlendFactor = 1
+        emitter.particleTexture = Self.makeGlowTexture()
+        emitter.yAcceleration = -12
+        addChild(emitter)
+    }
+
+    private func setupTapFeedback() {
+        let center = CGPoint(x: size.width * 0.5, y: size.height * 0.5)
+        let button = SKShapeNode(circleOfRadius: size.width * 0.16)
+        button.position = center
+        button.fillColor = nsColors[0].withAlphaComponent(0.62)
+        button.strokeColor = NSColor.white.withAlphaComponent(0.72)
+        button.lineWidth = 2
+        button.glowWidth = 12
+        button.run(.repeatForever(.sequence([
+            .scale(to: 0.9, duration: 0.45),
+            .scale(to: 1, duration: 0.45)
+        ])))
+        addChild(button)
+        for index in 0..<3 {
+            let ring = SKShapeNode(circleOfRadius: size.width * 0.16)
+            ring.position = center
+            ring.fillColor = .clear
+            ring.strokeColor = nsColors[(index + 1) % nsColors.count].withAlphaComponent(0.8)
+            ring.lineWidth = 2
+            ring.run(.repeatForever(.sequence([
+                .wait(forDuration: Double(index) * 0.38),
+                .group([
+                    .scale(to: 2.4, duration: 1.15),
+                    .fadeOut(withDuration: 1.15)
+                ]),
+                .run { [weak ring] in
+                    ring?.setScale(1)
+                    ring?.alpha = 1
+                }
+            ])))
+            addChild(ring)
+        }
+    }
+
+    private func setupEmptyStateFlight() {
+        let center = CGPoint(x: size.width * 0.5, y: size.height * 0.52)
+        let cloud = SKShapeNode(circleOfRadius: 30)
+        cloud.position = CGPoint(x: center.x, y: center.y - 36)
+        cloud.fillColor = nsColors[1 % nsColors.count].withAlphaComponent(0.2)
+        cloud.strokeColor = NSColor.white.withAlphaComponent(0.35)
+        cloud.lineWidth = 1.5
+        let cloudLeft = SKShapeNode(circleOfRadius: 19)
+        cloudLeft.position = CGPoint(x: -22, y: -5)
+        cloudLeft.fillColor = cloud.fillColor
+        cloudLeft.strokeColor = .clear
+        cloud.addChild(cloudLeft)
+        let cloudRight = SKShapeNode(circleOfRadius: 22)
+        cloudRight.position = CGPoint(x: 22, y: -4)
+        cloudRight.fillColor = cloud.fillColor
+        cloudRight.strokeColor = .clear
+        cloud.addChild(cloudRight)
+        addChild(cloud)
+
+        let planePath = CGMutablePath()
+        planePath.move(to: CGPoint(x: -22, y: -9))
+        planePath.addLine(to: CGPoint(x: 25, y: 0))
+        planePath.addLine(to: CGPoint(x: -22, y: 10))
+        planePath.addLine(to: CGPoint(x: -12, y: 0))
+        planePath.closeSubpath()
+        let plane = SKShapeNode(path: planePath)
+        plane.fillColor = nsColors[0]
+        plane.strokeColor = .white
+        plane.lineWidth = 1.5
+        plane.position = CGPoint(x: size.width * 0.24, y: center.y + 75)
+        addChild(plane)
+
+        let flight = CGMutablePath()
+        flight.move(to: plane.position)
+        flight.addCurve(
+            to: CGPoint(x: size.width * 0.76, y: center.y + 65),
+            control1: CGPoint(x: size.width * 0.38, y: center.y + 160),
+            control2: CGPoint(x: size.width * 0.62, y: center.y - 10)
+        )
+        plane.run(.repeatForever(.sequence([
+            .follow(flight, asOffset: false, orientToPath: true, duration: 4.2),
+            .move(to: CGPoint(x: size.width * 0.24, y: center.y + 75), duration: 0.01)
+        ])))
+    }
+
     override func mouseDown(with event: NSEvent) {
         let loc = event.location(in: self)
         gravityField?.position = loc
@@ -827,6 +1095,11 @@ struct CoreAnimationLayerStageView: NSViewRepresentable {
         case perspective3DCarousel = 5
         case dnaHelixReplicator = 6
         case bezierLiquidWave = 7
+        case progressTrack = 8
+        case toastEntrance = 9
+        case skeletonRows = 10
+        case radialQuickActions = 11
+        case countdownTimer = 12
     }
 
     let preset: LayerPreset
@@ -885,6 +1158,16 @@ final class CoreAnimationHostNSView: NSView {
                 buildDNAHelixReplicator(in: rootLayer, colors: nsColors)
             case .bezierLiquidWave:
                 buildBezierLiquidWave(in: rootLayer, colors: nsColors)
+            case .progressTrack:
+                buildProgressTrack(in: rootLayer, colors: nsColors)
+            case .toastEntrance:
+                buildToastEntrance(in: rootLayer, colors: nsColors)
+            case .skeletonRows:
+                buildSkeletonRows(in: rootLayer, colors: nsColors)
+            case .radialQuickActions:
+                buildRadialQuickActions(in: rootLayer, colors: nsColors)
+            case .countdownTimer:
+                buildCountdownTimer(in: rootLayer, colors: nsColors)
             }
         }
 
@@ -1125,6 +1408,200 @@ final class CoreAnimationHostNSView: NSView {
         }
     }
 
+    private func buildProgressTrack(in root: CALayer, colors: [NSColor]) {
+        let track = CAShapeLayer()
+        track.frame = root.bounds
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: 42, y: 338))
+        path.addLine(to: CGPoint(x: 270, y: 338))
+        track.path = path
+        track.strokeColor = NSColor.white.withAlphaComponent(0.2).cgColor
+        track.lineWidth = 12
+        track.lineCap = .round
+        root.addSublayer(track)
+
+        let progress = CAShapeLayer()
+        progress.frame = root.bounds
+        progress.path = path
+        progress.strokeColor = colors[0].cgColor
+        progress.lineWidth = 12
+        progress.lineCap = .round
+        progress.strokeEnd = 0.12
+        let animation = CABasicAnimation(keyPath: "strokeEnd")
+        animation.fromValue = 0.08
+        animation.toValue = 0.92
+        animation.duration = 2.8
+        animation.autoreverses = true
+        animation.repeatCount = .infinity
+        progress.add(animation, forKey: "progressLoop")
+        root.addSublayer(progress)
+
+        for index in 0..<4 {
+            let tick = CALayer()
+            tick.frame = CGRect(x: CGFloat(72 + index * 56), y: 318, width: 2, height: 40)
+            tick.backgroundColor = NSColor.white.withAlphaComponent(0.32).cgColor
+            root.addSublayer(tick)
+        }
+    }
+
+    private func buildToastEntrance(in root: CALayer, colors: [NSColor]) {
+        let card = CALayer()
+        card.frame = CGRect(x: 32, y: 276, width: 248, height: 86)
+        card.cornerRadius = 18
+        card.backgroundColor = colors[0].withAlphaComponent(0.4).cgColor
+        card.borderColor = NSColor.white.withAlphaComponent(0.65).cgColor
+        card.borderWidth = 1.2
+        card.shadowColor = NSColor.black.cgColor
+        card.shadowOpacity = 0.28
+        card.shadowRadius = 18
+        card.shadowOffset = CGSize(width: 0, height: 8)
+
+        let icon = CAShapeLayer()
+        icon.frame = CGRect(x: 18, y: 24, width: 36, height: 36)
+        icon.path = CGPath(ellipseIn: CGRect(x: 0, y: 0, width: 36, height: 36), transform: nil)
+        icon.fillColor = colors[1 % colors.count].cgColor
+        card.addSublayer(icon)
+
+        for (index, width) in [CGFloat(142), 92].enumerated() {
+            let line = CALayer()
+            line.frame = CGRect(x: 68, y: CGFloat(51 - index * 17), width: width, height: 6)
+            line.cornerRadius = 3
+            line.backgroundColor = NSColor.white.withAlphaComponent(index == 0 ? 0.86 : 0.48).cgColor
+            card.addSublayer(line)
+        }
+
+        let entrance = CASpringAnimation(keyPath: "position.y")
+        entrance.fromValue = card.position.y - 100
+        entrance.toValue = card.position.y
+        entrance.damping = 13
+        entrance.stiffness = 85
+        entrance.duration = 1.1
+        entrance.beginTime = 0.35
+        entrance.repeatCount = .infinity
+        entrance.autoreverses = true
+        card.add(entrance, forKey: "toastEntrance")
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = 0.25
+        fade.toValue = 1
+        fade.duration = 1.1
+        fade.beginTime = 0.35
+        fade.repeatCount = .infinity
+        fade.autoreverses = true
+        card.add(fade, forKey: "toastOpacity")
+        root.addSublayer(card)
+    }
+
+    private func buildSkeletonRows(in root: CALayer, colors: [NSColor]) {
+        for row in 0..<4 {
+            let y = CGFloat(470 - row * 96)
+            let avatar = CAShapeLayer()
+            avatar.frame = CGRect(x: 34, y: y, width: 54, height: 54)
+            avatar.path = CGPath(ellipseIn: CGRect(origin: .zero, size: avatar.bounds.size), transform: nil)
+            avatar.fillColor = colors[row % colors.count].withAlphaComponent(0.3).cgColor
+            root.addSublayer(avatar)
+            for lineIndex in 0..<2 {
+                let line = CAGradientLayer()
+                let width: CGFloat = lineIndex == 0 ? 176 : 126
+                line.frame = CGRect(x: 106, y: y + CGFloat(31 - lineIndex * 20), width: width, height: 9)
+                line.cornerRadius = 4.5
+                line.colors = [
+                    NSColor.white.withAlphaComponent(0.08).cgColor,
+                    NSColor.white.withAlphaComponent(0.5).cgColor,
+                    NSColor.white.withAlphaComponent(0.08).cgColor
+                ]
+                line.locations = [0, 0.5, 1]
+                line.startPoint = CGPoint(x: 0, y: 0.5)
+                line.endPoint = CGPoint(x: 1, y: 0.5)
+                let shimmer = CABasicAnimation(keyPath: "locations")
+                shimmer.fromValue = [-0.8, -0.5, -0.2]
+                shimmer.toValue = [1.2, 1.5, 1.8]
+                shimmer.duration = 1.65
+                shimmer.beginTime = CACurrentMediaTime() + Double(row) * 0.18
+                shimmer.repeatCount = .infinity
+                line.add(shimmer, forKey: "skeletonShimmer")
+                root.addSublayer(line)
+            }
+        }
+    }
+
+    private func buildRadialQuickActions(in root: CALayer, colors: [NSColor]) {
+        let center = CGPoint(x: 156, y: 338)
+        let centerButton = CAShapeLayer()
+        centerButton.frame = CGRect(x: center.x - 34, y: center.y - 34, width: 68, height: 68)
+        centerButton.path = CGPath(ellipseIn: centerButton.bounds, transform: nil)
+        centerButton.fillColor = colors[0].cgColor
+        centerButton.shadowColor = colors[0].cgColor
+        centerButton.shadowOpacity = 0.5
+        centerButton.shadowRadius = 16
+        root.addSublayer(centerButton)
+
+        for index in 0..<6 {
+            let angle = CGFloat(index) * .pi / 3 - .pi / 2
+            let radius: CGFloat = 112
+            let action = CAShapeLayer()
+            action.frame = CGRect(x: center.x - 23, y: center.y - 23, width: 46, height: 46)
+            action.path = CGPath(ellipseIn: action.bounds, transform: nil)
+            action.fillColor = colors[(index + 1) % colors.count].withAlphaComponent(0.86).cgColor
+            let position = CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
+            let spread = CABasicAnimation(keyPath: "position")
+            spread.fromValue = NSValue(point: NSPoint(x: center.x, y: center.y))
+            spread.toValue = NSValue(point: NSPoint(x: position.x, y: position.y))
+            spread.duration = 1.35
+            spread.beginTime = CACurrentMediaTime() + Double(index) * 0.12
+            spread.autoreverses = true
+            spread.repeatCount = .infinity
+            spread.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            action.add(spread, forKey: "radialSpread")
+            let opacity = CABasicAnimation(keyPath: "opacity")
+            opacity.fromValue = 0.25
+            opacity.toValue = 1
+            opacity.duration = 1.35
+            opacity.beginTime = spread.beginTime
+            opacity.autoreverses = true
+            opacity.repeatCount = .infinity
+            action.add(opacity, forKey: "radialOpacity")
+            root.addSublayer(action)
+        }
+    }
+
+    private func buildCountdownTimer(in root: CALayer, colors: [NSColor]) {
+        let ring = CAShapeLayer()
+        let rect = CGRect(x: 72, y: 254, width: 168, height: 168)
+        ring.frame = root.bounds
+        ring.path = CGPath(ellipseIn: rect, transform: nil)
+        ring.fillColor = NSColor.clear.cgColor
+        ring.strokeColor = NSColor.white.withAlphaComponent(0.18).cgColor
+        ring.lineWidth = 11
+        root.addSublayer(ring)
+
+        let countdown = CAShapeLayer()
+        countdown.frame = root.bounds
+        countdown.path = ring.path
+        countdown.fillColor = NSColor.clear.cgColor
+        countdown.strokeColor = colors[0].cgColor
+        countdown.lineWidth = 11
+        countdown.lineCap = .round
+        countdown.strokeStart = 0
+        countdown.strokeEnd = 1
+        countdown.transform = CATransform3DMakeRotation(-.pi / 2, 0, 0, 1)
+        let animation = CABasicAnimation(keyPath: "strokeEnd")
+        animation.fromValue = 1
+        animation.toValue = 0.02
+        animation.duration = 6
+        animation.repeatCount = .infinity
+        animation.timingFunction = CAMediaTimingFunction(name: .linear)
+        countdown.add(animation, forKey: "countdown")
+        root.addSublayer(countdown)
+
+        let pulse = CABasicAnimation(keyPath: "transform.scale")
+        pulse.fromValue = 0.96
+        pulse.toValue = 1.04
+        pulse.duration = 1
+        pulse.autoreverses = true
+        pulse.repeatCount = .infinity
+        ring.add(pulse, forKey: "timerPulse")
+    }
+
     private func makeCircleCGImage() -> CGImage? {
         let size = CGSize(width: 24, height: 24)
         let img = NSImage(size: size)
@@ -1143,6 +1620,11 @@ struct RealityKitSpatialStageView: NSViewRepresentable {
         case cubeWaveMatrix = 2
         case metallicHelix = 3
         case holographicGlobe = 4
+        case productTurntable = 5
+        case devicePairing = 6
+        case mapPinDrop = 7
+        case profileOrbit = 8
+        case secureVault = 9
     }
 
     let preset: SpatialPreset
@@ -1330,6 +1812,201 @@ struct RealityKitSpatialStageView: NSViewRepresentable {
             ringNode.eulerAngles = SCNVector3(0.4, 0.2, 0.3)
             ringNode.runAction(.repeatForever(.rotateBy(x: 0, y: .pi * 2, z: 0.5, duration: 4.5)))
             rootAnchor.addChildNode(ringNode)
+
+        case .productTurntable:
+            let platform = SCNCylinder(radius: 1.15, height: 0.12)
+            let platformMaterial = SCNMaterial()
+            platformMaterial.diffuse.contents = nsColors[1 % nsColors.count].withAlphaComponent(0.55)
+            platformMaterial.metalness.contents = 0.75
+            platformMaterial.roughness.contents = 0.2
+            platform.materials = [platformMaterial]
+            let platformNode = SCNNode(geometry: platform)
+            platformNode.position = SCNVector3(0, -0.75, 0)
+            platformNode.runAction(.repeatForever(.rotateBy(x: 0, y: .pi * 2, z: 0, duration: 8)))
+            rootAnchor.addChildNode(platformNode)
+
+            let product = SCNBox(width: 0.9, height: 1.25, length: 0.52, chamferRadius: 0.12)
+            let productMaterial = SCNMaterial()
+            productMaterial.lightingModel = .physicallyBased
+            productMaterial.diffuse.contents = nsColors[0]
+            productMaterial.metalness.contents = 0.42
+            productMaterial.roughness.contents = 0.18
+            product.materials = [productMaterial]
+            let productNode = SCNNode(geometry: product)
+            productNode.position = SCNVector3(0, 0.05, 0)
+            let turn = SCNAction.repeatForever(.sequence([
+                .rotateTo(x: 0, y: .pi / 3, z: 0, duration: 1.2),
+                .rotateTo(x: 0, y: -.pi / 3, z: 0, duration: 2.4),
+                .rotateTo(x: 0, y: 0, z: 0, duration: 1.2)
+            ]))
+            productNode.runAction(turn)
+            let float = SCNAction.repeatForever(.sequence([
+                .moveBy(x: 0, y: 0.12, z: 0, duration: 1.1),
+                .moveBy(x: 0, y: -0.12, z: 0, duration: 1.1)
+            ]))
+            productNode.runAction(float)
+            rootAnchor.addChildNode(productNode)
+
+            let highlight = SCNTorus(ringRadius: 1.28, pipeRadius: 0.018)
+            let highlightMaterial = SCNMaterial()
+            highlightMaterial.emission.contents = nsColors[2 % nsColors.count]
+            highlight.materials = [highlightMaterial]
+            let highlightNode = SCNNode(geometry: highlight)
+            highlightNode.position = SCNVector3(0, -0.66, 0)
+            rootAnchor.addChildNode(highlightNode)
+
+        case .devicePairing:
+            let connection = SCNTorus(ringRadius: 0.5, pipeRadius: 0.025)
+            let connectionMaterial = SCNMaterial()
+            connectionMaterial.emission.contents = nsColors[2 % nsColors.count]
+            connection.materials = [connectionMaterial]
+            let connectionNode = SCNNode(geometry: connection)
+            connectionNode.eulerAngles.x = .pi / 2
+            connectionNode.position = SCNVector3(0, 0, -0.25)
+            connectionNode.runAction(.repeatForever(.sequence([
+                .scale(to: 1.2, duration: 0.8),
+                .scale(to: 0.7, duration: 0.8)
+            ])))
+            rootAnchor.addChildNode(connectionNode)
+
+            for index in 0..<2 {
+                let device = SCNBox(width: 0.72, height: 1.28, length: 0.12, chamferRadius: 0.12)
+                let material = SCNMaterial()
+                material.lightingModel = .physicallyBased
+                material.diffuse.contents = nsColors[index]
+                material.metalness.contents = 0.55
+                material.roughness.contents = 0.2
+                device.materials = [material]
+                let node = SCNNode(geometry: device)
+                let startX: Float = index == 0 ? -1.65 : 1.65
+                let targetX: Float = index == 0 ? -0.72 : 0.72
+                node.position = SCNVector3(startX, 0, 0)
+                let action = SCNAction.repeatForever(SCNAction.sequence([
+                    SCNAction.move(to: SCNVector3(targetX, 0, 0), duration: 1.25),
+                    SCNAction.wait(duration: 1.1),
+                    SCNAction.move(to: SCNVector3(startX, 0, 0), duration: 1.25),
+                    SCNAction.wait(duration: 0.5)
+                ]))
+                node.runAction(action)
+                rootAnchor.addChildNode(node)
+            }
+
+        case .mapPinDrop:
+            let pinHead = SCNSphere(radius: 0.42)
+            let pinMaterial = SCNMaterial()
+            pinMaterial.lightingModel = .physicallyBased
+            pinMaterial.diffuse.contents = nsColors[0]
+            pinMaterial.emission.contents = nsColors[0].withAlphaComponent(0.18)
+            pinMaterial.metalness.contents = 0.35
+            pinHead.materials = [pinMaterial]
+            let pin = SCNCone(topRadius: 0.015, bottomRadius: 0.28, height: 0.8)
+            pin.materials = [pinMaterial]
+            let pinNode = SCNNode()
+            let headNode = SCNNode(geometry: pinHead)
+            headNode.position = SCNVector3(0, 0.38, 0)
+            let tipNode = SCNNode(geometry: pin)
+            tipNode.position = SCNVector3(0, -0.16, 0)
+            pinNode.addChildNode(headNode)
+            pinNode.addChildNode(tipNode)
+            pinNode.position = SCNVector3(0, 1.25, 0)
+            pinNode.runAction(.repeatForever(SCNAction.sequence([
+                SCNAction.move(to: SCNVector3(0, 0.22, 0), duration: 0.75),
+                SCNAction.move(to: SCNVector3(0, 1.25, 0), duration: 1.05)
+            ])))
+            rootAnchor.addChildNode(pinNode)
+
+            let ground = SCNCylinder(radius: 1.45, height: 0.035)
+            let groundMaterial = SCNMaterial()
+            groundMaterial.diffuse.contents = nsColors[1 % nsColors.count].withAlphaComponent(0.24)
+            groundMaterial.emission.contents = nsColors[1 % nsColors.count].withAlphaComponent(0.12)
+            ground.materials = [groundMaterial]
+            let groundNode = SCNNode(geometry: ground)
+            groundNode.position = SCNVector3(0, -0.75, 0)
+            rootAnchor.addChildNode(groundNode)
+
+            let pulse = SCNTorus(ringRadius: 0.65, pipeRadius: 0.025)
+            let pulseMaterial = SCNMaterial()
+            pulseMaterial.emission.contents = nsColors[2 % nsColors.count]
+            pulse.materials = [pulseMaterial]
+            let pulseNode = SCNNode(geometry: pulse)
+            pulseNode.position = SCNVector3(0, -0.69, 0)
+            pulseNode.runAction(.repeatForever(.sequence([
+                .group([.scale(to: 1.8, duration: 1.2), .fadeOpacity(to: 0, duration: 1.2)]),
+                .run { [weak pulseNode] _ in
+                    pulseNode?.scale = SCNVector3(0.7, 0.7, 0.7)
+                    pulseNode?.opacity = 1
+                }
+            ])))
+            rootAnchor.addChildNode(pulseNode)
+
+        case .profileOrbit:
+            let profile = SCNSphere(radius: 0.57)
+            let profileMaterial = SCNMaterial()
+            profileMaterial.lightingModel = .physicallyBased
+            profileMaterial.diffuse.contents = nsColors[0]
+            profileMaterial.metalness.contents = 0.24
+            profile.materials = [profileMaterial]
+            let profileNode = SCNNode(geometry: profile)
+            rootAnchor.addChildNode(profileNode)
+
+            for index in 0..<6 {
+                let angle = Float(index) * .pi / 3
+                let satellite = SCNSphere(radius: 0.22)
+                let satelliteMaterial = SCNMaterial()
+                satelliteMaterial.diffuse.contents = nsColors[(index + 1) % nsColors.count]
+                satelliteMaterial.emission.contents = nsColors[(index + 1) % nsColors.count].withAlphaComponent(0.24)
+                satellite.materials = [satelliteMaterial]
+                let pivot = SCNNode()
+                pivot.position = SCNVector3(0, 0, 0)
+                let node = SCNNode(geometry: satellite)
+                node.position = SCNVector3(cos(angle) * 1.35, sin(angle) * 1.35, 0)
+                pivot.addChildNode(node)
+                pivot.runAction(.repeatForever(.rotateBy(x: 0, y: .pi * 2, z: 0, duration: 7.5 + Double(index) * 0.3)))
+                rootAnchor.addChildNode(pivot)
+            }
+
+        case .secureVault:
+            let vault = SCNBox(width: 1.65, height: 1.65, length: 0.88, chamferRadius: 0.12)
+            let bodyMaterial = SCNMaterial()
+            bodyMaterial.lightingModel = .physicallyBased
+            bodyMaterial.diffuse.contents = nsColors[1 % nsColors.count]
+            bodyMaterial.metalness.contents = 0.86
+            bodyMaterial.roughness.contents = 0.18
+            vault.materials = [bodyMaterial]
+            let vaultNode = SCNNode(geometry: vault)
+            rootAnchor.addChildNode(vaultNode)
+
+            let door = SCNBox(width: 1.28, height: 1.28, length: 0.12, chamferRadius: 0.08)
+            let doorMaterial = SCNMaterial()
+            doorMaterial.lightingModel = .physicallyBased
+            doorMaterial.diffuse.contents = nsColors[0]
+            doorMaterial.metalness.contents = 0.75
+            doorMaterial.roughness.contents = 0.12
+            door.materials = [doorMaterial]
+            let doorPivot = SCNNode()
+            doorPivot.position = SCNVector3(-0.65, 0, 0.5)
+            let doorNode = SCNNode(geometry: door)
+            doorNode.position = SCNVector3(0.65, 0, 0)
+            doorPivot.addChildNode(doorNode)
+            doorPivot.runAction(.repeatForever(.sequence([
+                .wait(duration: 0.75),
+                .rotateTo(x: 0, y: -.pi * 0.72, z: 0, duration: 1.35, usesShortestUnitArc: true),
+                .wait(duration: 1),
+                .rotateTo(x: 0, y: 0, z: 0, duration: 1.2, usesShortestUnitArc: true)
+            ])))
+            rootAnchor.addChildNode(doorPivot)
+
+            let lock = SCNTorus(ringRadius: 0.22, pipeRadius: 0.04)
+            let lockMaterial = SCNMaterial()
+            lockMaterial.emission.contents = nsColors[2 % nsColors.count]
+            lock.materials = [lockMaterial]
+            let lockNode = SCNNode(geometry: lock)
+            lockNode.position = SCNVector3(0.08, 0, 0.58)
+            lockNode.runAction(.repeatForever(.sequence([
+                .fadeOpacity(to: 0.35, duration: 0.5),
+                .fadeOpacity(to: 1, duration: 0.5)
+            ])))
+            rootAnchor.addChildNode(lockNode)
         }
 
         return scene

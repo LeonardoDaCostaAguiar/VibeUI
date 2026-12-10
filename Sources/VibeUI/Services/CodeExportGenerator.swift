@@ -304,6 +304,7 @@ enum CodeExportGenerator {
                 let paletteColors: [Color] = [%@]
                 let animationTitle = "%@"
                 let engine = "%@"
+                let presetID = %d
                 let speed: Double = %.2f
 
                 var body: some View {
@@ -332,6 +333,7 @@ enum CodeExportGenerator {
             colors,
             escapeString(animation.title),
             escapeString(animation.engine.rawValue),
+            animation.id,
             speed
         )
     }
@@ -497,6 +499,7 @@ enum CodeExportGenerator {
             static let useSolidBackground = \(project.useSolidBackground)
             static let canvasBackgroundHex = "\(escapeString(bgHex))"
             static let activeFullScreenPreset = "\(escapeString(animation.title))"
+            static let activeFullScreenPresetID = \(animation.id)
             static let activeFullScreenEngine = "\(escapeString(animation.engine.rawValue))"
             static let activeMicroInteractionPreset = "\(escapeString(interaction.title))"
             static let activeMicroInteractionEngine = "\(escapeString(interaction.engine.rawValue))"
@@ -552,6 +555,7 @@ enum CodeExportGenerator {
 
             enum VibeUIMotionConfig {
                 static let activeFullScreen = "%@ (%@)"
+                static let activeFullScreenPresetID = %d
                 static let activeInteraction = "%@ (%@)"
                 static let primaryVector = SIMD4<Float>(%.4f, %.4f, %.4f, 1.0)
                 static let secondaryVector = SIMD4<Float>(%.4f, %.4f, %.4f, 1.0)
@@ -605,6 +609,7 @@ enum CodeExportGenerator {
             """,
             escapeString(animation.title),
             escapeString(animation.engine.rawValue),
+            animation.id,
             escapeString(interaction.title),
             escapeString(interaction.engine.rawValue),
             p0.0, p0.1, p0.2,
@@ -650,6 +655,7 @@ enum CodeExportGenerator {
           "motion": {
             "fullScreenAnimation": {
               "title": "\(escapeString(animation.title))",
+              "id": \(animation.id),
               "engine": "\(escapeString(animation.engine.rawValue))",
               "category": "\(escapeString(animation.category.rawValue))"
             },
