@@ -107,7 +107,12 @@ final class WorkspaceUITests: XCTestCase {
             if replay.isHittable {
                 replay.click()
             } else {
-                replay.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+                let window = app.windows.firstMatch
+                let frame = replay.frame
+                let origin = window.frame.origin
+                let target = CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y)
+                XCTAssertTrue(window.frame.contains(CGPoint(x: frame.midX, y: frame.midY)))
+                window.coordinate(withNormalizedOffset: .zero).withOffset(target).click()
             }
             XCTAssertTrue(replay.exists)
         }
