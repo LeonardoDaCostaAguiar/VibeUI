@@ -1,0 +1,59 @@
+name: Publish macOS DMG
+
+on:
+  workflow_run:
+    workflows: ["VibeUI CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: macos-15
+
+    steps:
+      - name: Check out tested revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Build app and DMG
+        env:
+          APP_VERSION: 1.0.0
+          APP_BUILD_NUMBER: 1
+        run: |
+          ./Scripts/package-app.sh
+          hdiutil create \
+            -volname "VibeUI" \
+            -srcfolder "dist/VibeUI.app" \
+            -ov \
+            -format UDZO \
+            "dist/VibeUI-macOS.dmg"
+
+      - name: Verify DMG version
+        env:
+          APP_VERSION: 1.0.0
+        run: |
+          MOUNT_POINT="$(mktemp -d)"
+          hdiutil attach "dist/VibeUI-macOS.dmg" -readonly -nobrowse -mountpoint "$MOUNT_POINT"
+          DMG_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$MOUNT_POINT/VibeUI.app/Contents/Info.plist")"
+          hdiutil detach "$MOUNT_POINT"
+          if [[ "$DMG_VERSION" != "$APP_VERSION" ]]; then
+            echo "DMG version $DMG_VERSION does not match $APP_VERSION"
+            exit 1
+          fi
+
+      - name: Publish versioned GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: v1.0.0
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh release delete "$TAG_NAME" --cleanup-tag -y || true
+          gh release create "$TAG_NAME" \
+            "dist/VibeUI-macOS.dmg" \
+            --target "$TARGET_SHA" \
+            --title "VibeUI $TAG_NAME" \
+            --generate-notes
