@@ -88,32 +88,25 @@ final class WorkspaceUITests: XCTestCase {
         let firstCard = app.buttons["transition.preset.1"]
         let card = app.buttons["transition.preset.2"]
         let replay = app.buttons["transition.replay"]
+        let preview = app.scrollViews["transitions.preview.scroll"]
         XCTAssertTrue(firstCard.waitForExistence(timeout: 10))
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         XCTAssertTrue(replay.waitForExistence(timeout: 10))
+        XCTAssertTrue(preview.waitForExistence(timeout: 10))
         for appearance in ["light", "dark"] {
             app.buttons["workspace.color-mode.\(appearance)"].click()
             firstCard.click()
             card.click()
             var attempts = 0
-            while !replay.isHittable && attempts < 20 {
-                if attempts % 2 == 0 {
-                    replay.scroll(byDeltaX: 0, deltaY: -200)
-                } else {
-                    _ = replay.waitForExistence(timeout: 0.5)
-                }
+            while !replay.isHittable && attempts < 10 {
+                preview.scroll(byDeltaX: 0, deltaY: -200)
                 attempts += 1
             }
-            if replay.isHittable {
-                replay.click()
-            } else {
-                let window = app.windows.firstMatch
-                let frame = replay.frame
-                let origin = window.frame.origin
-                let target = CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y)
-                XCTAssertTrue(window.frame.contains(CGPoint(x: frame.midX, y: frame.midY)))
-                window.coordinate(withNormalizedOffset: .zero).withOffset(target).click()
+            guard replay.isHittable else {
+                XCTFail("Replay button is not hittable in \(appearance) appearance")
+                return
             }
+            replay.click()
             XCTAssertTrue(replay.exists)
         }
     }
