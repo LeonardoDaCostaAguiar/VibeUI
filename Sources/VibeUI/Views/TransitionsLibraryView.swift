@@ -523,7 +523,7 @@ struct TransitionsLibraryView: View {
             GeometryReader { proxy in
                 ScrollView(.vertical, showsIndicators: false) {
                     iphoneStagePanel
-                        .frame(height: max(proxy.size.height, 640), alignment: .topLeading)
+                        .frame(minHeight: max(proxy.size.height, 640), alignment: .topLeading)
                 }
                 .accessibilityIdentifier("transitions.preview.scroll")
             }
