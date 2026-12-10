@@ -520,9 +520,15 @@ struct TransitionsLibraryView: View {
             catalogPanel
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            iphoneStagePanel
-                .frame(width: 392)
-                .frame(maxHeight: .infinity, alignment: .topLeading)
+            GeometryReader { proxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    iphoneStagePanel
+                        .frame(height: max(proxy.size.height, 640), alignment: .topLeading)
+                }
+                .accessibilityIdentifier("transitions.preview.scroll")
+            }
+            .frame(width: 392)
+            .frame(maxHeight: .infinity, alignment: .topLeading)
         }
         .padding(16)
         .sensoryFeedback(.selection, trigger: selected.id)
