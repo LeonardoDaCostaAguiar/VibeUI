@@ -538,6 +538,11 @@ struct TransitionsLibraryView: View {
         }
         .padding(16)
         .sensoryFeedback(.selection, trigger: selected.id)
+        .onAppear {
+            if let first = filtered.first {
+                viewModel.selectedTransition = first
+            }
+        }
         .sheet(isPresented: $showCodeSheet) {
             VStack(spacing: 16) {
                 SwiftUICodeInspectorSection(

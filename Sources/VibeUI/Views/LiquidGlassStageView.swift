@@ -45,6 +45,12 @@ struct MicroInteractionsStageView: View {
         }
         .sensoryFeedback(.selection, trigger: viewModel.selectedInteraction.id)
         .sensoryFeedback(.success, trigger: isTriggered)
+        .onAppear {
+            if let first = filteredPresets.first {
+                isTriggered = false
+                viewModel.selectedInteraction = first
+            }
+        }
     }
 
     private var iphoneInteractiveStage: some View {

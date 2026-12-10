@@ -47,6 +47,11 @@ struct FullScreenAnimationsStageView: View {
             }
         }
         .sensoryFeedback(.selection, trigger: viewModel.selectedAnimation.id)
+        .onAppear {
+            if let first = filteredPresets.first {
+                viewModel.selectedAnimation = first
+            }
+        }
     }
 
     private var iphonePreviewStage: some View {
@@ -236,7 +241,7 @@ struct FullScreenAnimationsStageView: View {
         }
     }
 
-    private struct UsefulTaskMotionPreview: View {
+    struct UsefulTaskMotionPreview: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         let kind: FullScreenAnimationPreset.AnimationKind
         let color: Color
@@ -465,43 +470,170 @@ struct FullScreenAnimationsStageView: View {
                 let elapsed: TimeInterval = timeline.date.timeIntervalSinceReferenceDate
                 let time: Double = elapsed * clampedSpeed
                 Canvas { context, size in
-                    drawOrbs(in: &context, size: size, time: time)
+                    drawPreview(in: &context, size: size, time: time)
                 }
             }
         }
 
-        private func drawOrbs(in context: inout GraphicsContext, size: CGSize, time: Double) {
+        private func drawPreview(in context: inout GraphicsContext, size: CGSize, time: Double) {
             let palette: [Color] = colors.isEmpty ? [.blue, .cyan, .purple, .orange] : colors
             let fullRect = CGRect(origin: .zero, size: size)
             context.fill(Path(fullRect), with: .color(backgroundColor))
 
-            let centerX: Double = size.width * 0.5
-            let centerY: Double = size.height * 0.5
             let phase: Double = Double(preset.kind.rawValue) * 0.75
+            let variation = preset.kind.rawValue
+            switch preset.category {
+            case .aurora:
+                drawAuroraCurtains(in: &context, size: size, time: time, phase: phase, variation: variation, palette: palette)
+            case .mesh:
+                drawFluidMesh(in: &context, size: size, time: time, phase: phase, variation: variation, palette: palette)
+            case .kinetic:
+                drawKineticOrbit(in: &context, size: size, time: time, phase: phase, variation: variation, palette: palette)
+            case .particles:
+                drawParticleField(in: &context, size: size, time: time, phase: phase, variation: variation, palette: palette)
+            case .metalShaders, .spriteKitPhysics, .coreAnimation, .realityKit3D:
+                drawFluidMesh(in: &context, size: size, time: time, phase: phase, variation: variation, palette: palette)
+            }
+        }
 
-            for i in 0..<6 {
-                let indexDouble = Double(i)
-                let rateMultiplier: Double = 0.9 + Double(i % 3) * 0.35
-                let stepAngle: Double = indexDouble * (.pi / 3.0)
-                let angle: Double = time * rateMultiplier + phase + stepAngle
-
-                let waveOffset: Double = sin(time * 2.2 + indexDouble + phase) * 14.0
-                let radius: Double = max(4.0, 36.0 + indexDouble * 24.0 + waveOffset)
-                let orbitSpread: Double = 14.0 + indexDouble * 4.0
-
-                let orbX: Double = centerX + cos(angle) * orbitSpread
-                let orbY: Double = centerY + sin(angle) * orbitSpread
-                let orbRect = CGRect(
-                    x: orbX - radius,
-                    y: orbY - radius,
-                    width: radius * 2.0,
-                    height: radius * 2.0
+        private func drawAuroraCurtains(
+            in context: inout GraphicsContext,
+            size: CGSize,
+            time: Double,
+            phase: Double,
+            variation: Int,
+            palette: [Color]
+        ) {
+            let ribbonCount = 5 + variation % 5
+            let ribbonWidth = size.width / CGFloat(ribbonCount)
+            for index in 0..<ribbonCount {
+                let offset = CGFloat(index) * ribbonWidth
+                let sway = CGFloat(sin(time * (0.55 + Double(variation % 5) * 0.08) + Double(index) * 0.55 + phase)) * size.width * 0.08
+                var ribbon = Path()
+                ribbon.move(to: CGPoint(x: offset, y: size.height))
+                ribbon.addLine(to: CGPoint(x: offset, y: size.height * 0.22))
+                ribbon.addCurve(
+                    to: CGPoint(x: offset + ribbonWidth, y: size.height * 0.22),
+                    control1: CGPoint(x: offset + ribbonWidth * 0.35 + sway, y: -size.height * 0.08),
+                    control2: CGPoint(x: offset + ribbonWidth * 0.7 - sway, y: size.height * 0.58)
                 )
+                ribbon.addLine(to: CGPoint(x: offset + ribbonWidth, y: size.height))
+                ribbon.closeSubpath()
+                let color = palette[index % palette.count]
+                context.fill(
+                    ribbon,
+                    with: .linearGradient(
+                        Gradient(colors: [color.opacity(0.02), color.opacity(0.42), color.opacity(0.03)]),
+                        startPoint: CGPoint(x: offset, y: size.height),
+                        endPoint: CGPoint(x: offset + ribbonWidth, y: 0)
+                    )
+                )
+                context.stroke(
+                    ribbon,
+                    with: .color(color.opacity(0.65)),
+                    lineWidth: 1.5
+                )
+            }
+        }
 
-                let baseColor: Color = palette[i % palette.count]
-                let strokedColor: Color = baseColor.opacity(0.8)
-                let strokeStyle = StrokeStyle(lineWidth: 2.5)
-                context.stroke(Path(ellipseIn: orbRect), with: .color(strokedColor), style: strokeStyle)
+        private func drawFluidMesh(
+            in context: inout GraphicsContext,
+            size: CGSize,
+            time: Double,
+            phase: Double,
+            variation: Int,
+            palette: [Color]
+        ) {
+            let center = CGPoint(x: size.width * 0.5, y: size.height * 0.5)
+            let orbCount = 3 + variation % 5
+            for index in 0..<orbCount {
+                let step = Double(index)
+                let angle = time * (0.32 + step * 0.07) + phase + step * (.pi * 2 / Double(orbCount))
+                let spread = min(size.width, size.height) * 0.2
+                let radius = min(size.width, size.height) * (0.12 + Double((index + variation) % 4) * 0.035)
+                let orbCenter = CGPoint(
+                    x: center.x + CGFloat(cos(angle)) * spread,
+                    y: center.y + CGFloat(sin(angle * 0.8)) * spread
+                )
+                let rect = CGRect(
+                    x: orbCenter.x - radius,
+                    y: orbCenter.y - radius,
+                    width: radius * 2,
+                    height: radius * 2
+                )
+                context.fill(
+                    Path(ellipseIn: rect),
+                    with: .radialGradient(
+                        Gradient(colors: [palette[index % palette.count].opacity(0.72), palette[index % palette.count].opacity(0.02)]),
+                        center: orbCenter,
+                        startRadius: 1,
+                        endRadius: radius
+                    )
+                )
+            }
+        }
+
+        private func drawKineticOrbit(
+            in context: inout GraphicsContext,
+            size: CGSize,
+            time: Double,
+            phase: Double,
+            variation: Int,
+            palette: [Color]
+        ) {
+            let center = CGPoint(x: size.width * 0.5, y: size.height * 0.5)
+            let ringCount = 3 + variation % 5
+            for index in 0..<ringCount {
+                let radius = min(size.width, size.height) * (0.13 + Double(index) * 0.09)
+                let rect = CGRect(
+                    x: center.x - radius,
+                    y: center.y - radius * 0.72,
+                    width: radius * 2,
+                    height: radius * 1.44
+                )
+                let rotation = phase * 0.15 + time * (index.isMultiple(of: 2) ? 0.12 : -0.09)
+                let orbit = Path(ellipseIn: rect)
+                    .applying(CGAffineTransform(translationX: -center.x, y: -center.y))
+                    .applying(CGAffineTransform(rotationAngle: rotation))
+                    .applying(CGAffineTransform(translationX: center.x, y: center.y))
+                context.stroke(
+                    orbit,
+                    with: .color(palette[index % palette.count].opacity(0.82)),
+                    lineWidth: index == 0 ? 2.5 : 1.5
+                )
+                let angle = time * (index.isMultiple(of: 2) ? 0.7 : -0.55) + phase + Double(index)
+                let marker = CGPoint(
+                    x: center.x + cos(angle) * radius,
+                    y: center.y + sin(angle) * radius * 0.72
+                )
+                let markerRadius: CGFloat = 4 + CGFloat(index % 2) * 2
+                context.fill(
+                    Path(ellipseIn: CGRect(x: marker.x - markerRadius, y: marker.y - markerRadius, width: markerRadius * 2, height: markerRadius * 2)),
+                    with: .color(palette[index % palette.count])
+                )
+            }
+        }
+
+        private func drawParticleField(
+            in context: inout GraphicsContext,
+            size: CGSize,
+            time: Double,
+            phase: Double,
+            variation: Int,
+            palette: [Color]
+        ) {
+            let particleCount = 20 + variation % 25
+            for index in 0..<particleCount {
+                let seed = Double(index) * 12.9898 + phase
+                let x = (sin(seed) * 0.5 + 0.5) * size.width
+                let drift = (time * (8 + Double(index % 7) * 3)).truncatingRemainder(dividingBy: max(1, size.height))
+                let y = (cos(seed * 1.37) * 0.5 + 0.5) * size.height + drift
+                let radius = CGFloat(1.5 + Double(index % 4) * 0.8)
+                let rect = CGRect(x: x, y: y.truncatingRemainder(dividingBy: size.height), width: radius * 2, height: radius * 2)
+                context.fill(
+                    Path(ellipseIn: rect),
+                    with: .color(palette[index % palette.count].opacity(0.45 + Double(index % 5) * 0.1))
+                )
             }
         }
     }

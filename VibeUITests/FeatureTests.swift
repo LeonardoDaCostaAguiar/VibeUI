@@ -193,6 +193,94 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(model.currentMapKitSwiftCode.contains("distance: 1300"))
     }
 
+    @MainActor
+    func testMotionSectionsSelectFirstCatalogItemOnAppearance() throws {
+        let directory = try temporaryDirectory()
+        let model = StudioViewModel(autosaveURL: directory.appendingPathComponent("autosave.json"))
+
+        model.selectedAnimation = try XCTUnwrap(FullScreenAnimationPreset.allPresets.last)
+        let animationHost = NSHostingView(rootView: FullScreenAnimationsStageView().environmentObject(model))
+        animationHost.frame = NSRect(x: 0, y: 0, width: 1440, height: 900)
+        animationHost.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertEqual(model.selectedAnimation.id, FullScreenAnimationPreset.allPresets.first?.id)
+
+        model.selectedInteraction = try XCTUnwrap(MicroInteractionPreset.allPresets.last)
+        let interactionHost = NSHostingView(rootView: MicroInteractionsStageView().environmentObject(model))
+        interactionHost.frame = NSRect(x: 0, y: 0, width: 1440, height: 900)
+        interactionHost.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertEqual(model.selectedInteraction.id, MicroInteractionPreset.allPresets.first?.id)
+
+        model.selectedTransition = try XCTUnwrap(TransitionPreset.all.last)
+        let transitionHost = NSHostingView(rootView: TransitionsLibraryView().environmentObject(model))
+        transitionHost.frame = NSRect(x: 0, y: 0, width: 1440, height: 900)
+        transitionHost.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertEqual(model.selectedTransition.id, TransitionPreset.all.first?.id)
+    }
+
+    @MainActor
+    func testAnimationPreviewChangesAfterNordicCurtainAndTaskProgressSelections() throws {
+        let directory = try temporaryDirectory()
+        let model = StudioViewModel(autosaveURL: directory.appendingPathComponent("autosave.json"))
+        let presets = FullScreenAnimationPreset.allPresets
+        let nordic = try XCTUnwrap(presets.first { $0.kind == .nordicAuroraCurtain })
+        let mesh = try XCTUnwrap(presets.first { $0.kind == .solarisMeshGradient })
+        let taskProgress = try XCTUnwrap(presets.first { $0.kind == .taskProgress })
+        let kinetic = try XCTUnwrap(presets.first { $0.kind == .orbitalGyroscopeRings })
+        let colors: [Color] = [.cyan, .purple, .mint]
+
+        model.triggerAnimation(nordic)
+        let nordicPreview = try previewPixels(
+            FullScreenAnimationsStageView.FullScreenProceduralCanvas(
+                preset: model.selectedAnimation,
+                colors: colors,
+                backgroundColor: .black,
+                speed: 1,
+                isPlaying: false
+            )
+        )
+
+        model.triggerAnimation(mesh)
+        let meshPreview = try previewPixels(
+            FullScreenAnimationsStageView.FullScreenProceduralCanvas(
+                preset: model.selectedAnimation,
+                colors: colors,
+                backgroundColor: .black,
+                speed: 1,
+                isPlaying: false
+            )
+        )
+        XCTAssertNotEqual(nordicPreview, meshPreview)
+
+        model.triggerAnimation(taskProgress)
+        let taskPreview = try previewPixels(
+            FullScreenAnimationsStageView.UsefulTaskMotionPreview(
+                kind: model.selectedAnimation.kind,
+                color: colors[0],
+                background: .black,
+                speed: 1,
+                isPlaying: false,
+                language: .en
+            )
+        )
+        XCTAssertNotEqual(meshPreview, taskPreview)
+
+        model.triggerAnimation(kinetic)
+        let kineticPreview = try previewPixels(
+            FullScreenAnimationsStageView.FullScreenProceduralCanvas(
+                preset: model.selectedAnimation,
+                colors: colors,
+                backgroundColor: .black,
+                speed: 1,
+                isPlaying: false
+            )
+        )
+        XCTAssertNotEqual(taskPreview, kineticPreview)
+        XCTAssertEqual(model.selectedAnimation.id, kinetic.id)
+    }
+
     func testImageExtractionAndIconValidationRejectInvalidInput() {
         let invalid = Data("invalid".utf8)
         XCTAssertNil(KMeansLabExtractor.extractPalette(from: invalid))
@@ -327,5 +415,18 @@ final class FeatureTests: XCTestCase {
             context.fill(CGRect(x: size * index / 3, y: 0, width: size / 3 + 1, height: size))
         }
         return try XCTUnwrap(image.representation(using: .png, properties: [:]))
+    }
+
+    @MainActor
+    private func previewPixels<Content: View>(_ content: Content) throws -> Data {
+        let size = CGSize(width: 260, height: 480)
+        let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height))
+        host.frame = CGRect(origin: .zero, size: size)
+        host.layoutSubtreeIfNeeded()
+        let bounds = CGRect(origin: .zero, size: size)
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: bounds))
+        host.cacheDisplay(in: bounds, to: bitmap)
+        let pixels = try XCTUnwrap(bitmap.bitmapData)
+        return Data(bytes: pixels, count: bitmap.bytesPerRow * bitmap.pixelsHigh)
     }
 }
