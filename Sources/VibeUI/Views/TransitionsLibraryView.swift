@@ -520,12 +520,18 @@ struct TransitionsLibraryView: View {
             catalogPanel
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            GeometryReader { proxy in
-                ScrollView(.vertical, showsIndicators: false) {
-                    iphoneStagePanel
-                        .frame(height: max(proxy.size.height, 640), alignment: .topLeading)
+            VStack(spacing: 8) {
+                GeometryReader { proxy in
+                    ScrollView(.vertical, showsIndicators: false) {
+                        iphoneStagePanel
+                            .frame(height: max(proxy.size.height, 640), alignment: .topLeading)
+                    }
+                    .accessibilityIdentifier("transitions.preview.scroll")
                 }
-                .accessibilityIdentifier("transitions.preview.scroll")
+
+                replayButton
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 6)
             }
             .frame(width: 392)
             .frame(maxHeight: .infinity, alignment: .topLeading)
@@ -826,29 +832,35 @@ struct TransitionsLibraryView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-            Button {
-                replayTransition()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "play.fill")
-                        .font(.caption.bold())
-                    Text(L10n.stageString("transitions.replay", language: viewModel.language))
-                        .font(.subheadline.weight(.bold))
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 3)
-            }
-            .buttonStyle(WorkspaceNeumorphicButtonStyle(
-                background: WorkspaceColors.accent,
-                foreground: WorkspaceColors.accentForeground
-            ))
-            .accessibilityIdentifier("transition.replay")
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(14)
         .neumorphicSurface(cornerRadius: 20)
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(.primary.opacity(0.1), lineWidth: 1))
+    }
+
+    private var replayButton: some View {
+        Button {
+            replayTransition()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "play.fill")
+                    .font(.caption.bold())
+                Text(L10n.stageString("transitions.replay", language: viewModel.language))
+                    .font(.subheadline.weight(.bold))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 3)
+        }
+        .buttonStyle(WorkspaceNeumorphicButtonStyle(
+            background: WorkspaceColors.accent,
+            foreground: WorkspaceColors.accentForeground
+        ))
+        .accessibilityIdentifier("transition.replay")
+        .accessibilityValue(Text(L10n.stageString(
+            activeScreenIndex == 0 ? "transitions.screen_a" : "transitions.screen_b",
+            language: viewModel.language
+        )))
     }
 
     private func screenOriginBadgeCard(tag: String, hex: String, color: Color) -> some View {

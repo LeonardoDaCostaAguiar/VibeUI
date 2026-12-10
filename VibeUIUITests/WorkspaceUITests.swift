@@ -88,28 +88,35 @@ final class WorkspaceUITests: XCTestCase {
         let firstCard = app.buttons["transition.preset.1"]
         let card = app.buttons["transition.preset.2"]
         let replay = app.buttons["transition.replay"]
+        let preview = app.scrollViews["transitions.preview.scroll"]
         XCTAssertTrue(firstCard.waitForExistence(timeout: 10))
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         XCTAssertTrue(replay.waitForExistence(timeout: 10))
+        XCTAssertTrue(preview.waitForExistence(timeout: 10))
         for appearance in ["light", "dark"] {
             app.buttons["workspace.color-mode.\(appearance)"].click()
             firstCard.click()
             card.click()
-            var attempts = 0
-            while !replay.isHittable && attempts < 20 {
-                if attempts % 2 == 0 {
-                    replay.scroll(byDeltaX: 0, deltaY: -200)
-                } else {
-                    _ = replay.waitForExistence(timeout: 0.5)
+            let replayFrame = replay.frame
+            for delta in [200.0, -200.0] {
+                preview.scroll(byDeltaX: 0, deltaY: delta)
+                let hittable = expectation(for: NSPredicate(format: "hittable == YES"), evaluatedWith: replay)
+                guard XCTWaiter.wait(for: [hittable], timeout: 10) == .completed else {
+                    XCTFail("Replay button is not hittable in \(appearance) appearance")
+                    return
                 }
-                attempts += 1
-            }
-            if replay.isHittable {
+                XCTAssertEqual(replay.frame.minY, replayFrame.minY, accuracy: 1, appearance)
+                guard let previousScreen = replay.value as? String, !previousScreen.isEmpty else {
+                    XCTFail("Replay button has no current screen value in \(appearance) appearance")
+                    return
+                }
                 replay.click()
-            } else {
-                replay.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+                let changed = expectation(
+                    for: NSPredicate(format: "value != nil AND value != %@", previousScreen),
+                    evaluatedWith: replay
+                )
+                XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 5), .completed, appearance)
             }
-            XCTAssertTrue(replay.exists)
         }
     }
 
