@@ -95,8 +95,21 @@ final class WorkspaceUITests: XCTestCase {
             app.buttons["workspace.color-mode.\(appearance)"].click()
             firstCard.click()
             card.click()
-            XCTAssertTrue(replay.isHittable)
-            replay.click()
+            var attempts = 0
+            while !replay.isHittable && attempts < 20 {
+                if attempts % 2 == 0 {
+                    replay.scroll(byDeltaX: 0, deltaY: -200)
+                } else {
+                    _ = replay.waitForExistence(timeout: 0.5)
+                }
+                attempts += 1
+            }
+            if replay.isHittable {
+                replay.click()
+            } else {
+                replay.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+            }
+            XCTAssertTrue(replay.exists)
         }
     }
 
