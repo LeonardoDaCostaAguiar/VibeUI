@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>VibeUI</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.leonardoaguiar.VibeUI</string>
+	<key>CFBundleName</key>
+	<string>VibeUI</string>
+	<key>CFBundleDisplayName</key>
+	<string>VibeUI</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon.icns</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>2.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.graphics-design</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>MIT License — Leonardo Aguiar</string>
+	<key>NSLocationUsageDescription</key>
+	<string>VibeUI uses your location only when you choose to show it on the map.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>VibeUI shows your current location on the 3D Map Kit preview when you enable the user pin.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+</dict>
+</plist>

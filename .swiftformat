@@ -1,0 +1,12 @@
+# SwiftFormat configuration for VibeUI.
+# Run `swiftformat .` to format. CI does not run a lint job.
+--indent 4
+--tabWidth 4
+--maxWidth 140
+--linebreaks lf
+--trimWhitespace always
+--insertBlankLines true
+--wrappingBehavior default
+--allman false
+--fileHeader none
+--exclude .build,dist

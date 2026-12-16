@@ -1,0 +1,122 @@
+name: VibeUI CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build + testes (macOS)
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache SwiftPM build
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: ${{ runner.os }}-spm-${{ hashFiles('Package.swift', 'Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Show Swift and Xcode versions
+        run: |
+          swift --version
+          xcodebuild -version
+
+      - name: Run pure-subset harness
+        run: ./Scripts/harness/run-harness.sh
+
+      - name: Build package
+        run: swift build -c release
+
+      - name: Run unit and smoke tests (SwiftPM)
+        run: swift test --enable-code-coverage
+
+      - name: Verify smoke tests actually ran
+        shell: bash
+        run: |
+          swift test --filter SmokeTests 2>&1 | tee /tmp/smoke-tests.log
+          grep -q "SmokeTests" /tmp/smoke-tests.log
+          grep -Eq "Executed [1-9][0-9]* tests" /tmp/smoke-tests.log
+
+      - name: Run Xcode unit and UI tests
+        run: xcodebuild test -project VibeUI.xcodeproj -scheme VibeUI -destination 'platform=macOS' -enableCodeCoverage YES -resultBundlePath TestResults.xcresult
+
+      - name: Upload Xcode test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VibeUI-test-results
+          path: TestResults.xcresult
+          if-no-files-found: warn
+
+  package:
+    name: Package .app + .dmg (macOS)
+    needs: build-and-test
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache SwiftPM build
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: ${{ runner.os }}-spm-${{ hashFiles('Package.swift', 'Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Build .app
+        run: ./Scripts/package-app.sh
+
+      - name: Verify packaged app gate
+        shell: bash
+        run: |
+          test -x dist/VibeUI.app/Contents/MacOS/VibeUI
+          lipo -archs dist/VibeUI.app/Contents/MacOS/VibeUI | tee /tmp/vibeui-archs.txt
+          grep -qw arm64 /tmp/vibeui-archs.txt
+          grep -qw x86_64 /tmp/vibeui-archs.txt
+          file dist/VibeUI.app/Contents/MacOS/VibeUI
+          test -s dist/VibeUI.app/Contents/Resources/default.metallib
+          test -s dist/VibeUI.app/Contents/Resources/VibeUI.icns
+          metallib_count="$(find dist/VibeUI.app -name default.metallib -size +0c | wc -l | tr -d ' ')"
+          echo "default.metallib encontrados no .app: $metallib_count"
+          test "$metallib_count" -ge 2
+          codesign --verify --deep --strict dist/VibeUI.app
+          app_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' dist/VibeUI.app/Contents/Info.plist)"
+          plist_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)"
+          echo "Versao do .app: $app_version (Info.plist: $plist_version)"
+          test "$app_version" = "$plist_version"
+
+      - name: Install create-dmg
+        run: brew install create-dmg
+
+      - name: Build .dmg
+        run: ./Scripts/make-dmg.sh
+
+      - name: Upload .app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VibeUI-Studio-app
+          path: dist/VibeUI.app
+          if-no-files-found: error
+
+      - name: Upload .dmg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VibeUI-macOS-dmg
+          path: dist/VibeUI-macOS.dmg
+          if-no-files-found: error
