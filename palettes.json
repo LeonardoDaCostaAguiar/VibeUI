@@ -1,0 +1,874 @@
+{
+  "version": 1,
+  "count": 28,
+  "palettes": [
+    {
+      "id": "vice-city",
+      "name": "Vice City",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#A4136B",
+          "dark": "#FF7AB0"
+        },
+        "secondary": {
+          "light": "#01616A",
+          "dark": "#35E2E6"
+        },
+        "accent": {
+          "light": "#9F330F",
+          "dark": "#FFA948"
+        },
+        "background": {
+          "light": "#F5D9BE",
+          "dark": "#1E002E"
+        },
+        "surface": {
+          "light": "#FFF8EE",
+          "dark": "#361A4D"
+        },
+        "textPrimary": {
+          "light": "#240038",
+          "dark": "#FFF1DC"
+        }
+      }
+    },
+    {
+      "id": "vice-city-night",
+      "name": "Vice City Night",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#5B21B6",
+          "dark": "#C77DFF"
+        },
+        "secondary": {
+          "light": "#015E74",
+          "dark": "#35E2E6"
+        },
+        "accent": {
+          "light": "#A01E68",
+          "dark": "#FA64A8"
+        },
+        "background": {
+          "light": "#DFD6F9",
+          "dark": "#0C0D1B"
+        },
+        "surface": {
+          "light": "#F8F5FF",
+          "dark": "#24253B"
+        },
+        "textPrimary": {
+          "light": "#171233",
+          "dark": "#FFF1DC"
+        }
+      }
+    },
+    {
+      "id": "ameixa-tinta",
+      "name": "Ameixa & Tinta",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#7C2D4E",
+          "dark": "#E79BC0"
+        },
+        "secondary": {
+          "light": "#1E3A5F",
+          "dark": "#8FB4E8"
+        },
+        "accent": {
+          "light": "#A2451E",
+          "dark": "#F09A6B"
+        },
+        "background": {
+          "light": "#EFD7E2",
+          "dark": "#1E0F18"
+        },
+        "surface": {
+          "light": "#FDF7FA",
+          "dark": "#392430"
+        },
+        "textPrimary": {
+          "light": "#2E1F16",
+          "dark": "#FBF0E4"
+        }
+      }
+    },
+    {
+      "id": "mata-atlantica",
+      "name": "Mata Atlântica",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#17603A",
+          "dark": "#A9D95C"
+        },
+        "secondary": {
+          "light": "#7A4A21",
+          "dark": "#E0AA6E"
+        },
+        "accent": {
+          "light": "#A21C6B",
+          "dark": "#F08AC2"
+        },
+        "background": {
+          "light": "#D8E1D0",
+          "dark": "#0C1F16"
+        },
+        "surface": {
+          "light": "#F8FAF5",
+          "dark": "#1D3426"
+        },
+        "textPrimary": {
+          "light": "#14261B",
+          "dark": "#EEF7EE"
+        }
+      }
+    },
+    {
+      "id": "mare-profunda",
+      "name": "Maré Profunda",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#0A4D8C",
+          "dark": "#4FB3F5"
+        },
+        "secondary": {
+          "light": "#166C6C",
+          "dark": "#2FE0C8"
+        },
+        "accent": {
+          "light": "#B63023",
+          "dark": "#FF8A66"
+        },
+        "background": {
+          "light": "#D3E0E9",
+          "dark": "#071626"
+        },
+        "surface": {
+          "light": "#F8FAFB",
+          "dark": "#172C43"
+        },
+        "textPrimary": {
+          "light": "#0E2233",
+          "dark": "#EDF6FD"
+        }
+      }
+    },
+    {
+      "id": "canyon-dusk",
+      "name": "Canyon Dusk",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#A84109",
+          "dark": "#FF9A5C"
+        },
+        "secondary": {
+          "light": "#9E3B4F",
+          "dark": "#F08AA5"
+        },
+        "accent": {
+          "light": "#3D4E9E",
+          "dark": "#9AA8FF"
+        },
+        "background": {
+          "light": "#EDDBC8",
+          "dark": "#20100B"
+        },
+        "surface": {
+          "light": "#FBF9F5",
+          "dark": "#3A251C"
+        },
+        "textPrimary": {
+          "light": "#2E1A10",
+          "dark": "#FFF1E6"
+        }
+      }
+    },
+    {
+      "id": "golden-noir",
+      "name": "Golden Noir",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#7A5A00",
+          "dark": "#E3B341"
+        },
+        "secondary": {
+          "light": "#5C5546",
+          "dark": "#D8CFB8"
+        },
+        "accent": {
+          "light": "#0F6655",
+          "dark": "#5FD6BE"
+        },
+        "background": {
+          "light": "#E5DDCE",
+          "dark": "#14110D"
+        },
+        "surface": {
+          "light": "#FAF9F5",
+          "dark": "#2C2823"
+        },
+        "textPrimary": {
+          "light": "#1F1B16",
+          "dark": "#FAF3E6"
+        }
+      }
+    },
+    {
+      "id": "ardosia-prime",
+      "name": "Ardósia Prime",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#2E3A47",
+          "dark": "#C7D2DE"
+        },
+        "secondary": {
+          "light": "#4A6076",
+          "dark": "#93AEC9"
+        },
+        "accent": {
+          "light": "#0E6655",
+          "dark": "#45D6C0"
+        },
+        "background": {
+          "light": "#D5DAE5",
+          "dark": "#101418"
+        },
+        "surface": {
+          "light": "#F2F5F8",
+          "dark": "#252B32"
+        },
+        "textPrimary": {
+          "light": "#161B22",
+          "dark": "#F2F5F8"
+        }
+      }
+    },
+    {
+      "id": "cofre-azul",
+      "name": "Cofre Azul",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#0B3D91",
+          "dark": "#7FB0FF"
+        },
+        "secondary": {
+          "light": "#3D4FA3",
+          "dark": "#A5B4FF"
+        },
+        "accent": {
+          "light": "#785A11",
+          "dark": "#E8C268"
+        },
+        "background": {
+          "light": "#D4DAE5",
+          "dark": "#07101F"
+        },
+        "surface": {
+          "light": "#EFF5FE",
+          "dark": "#19283F"
+        },
+        "textPrimary": {
+          "light": "#0C1B2E",
+          "dark": "#EDF3FC"
+        }
+      }
+    },
+    {
+      "id": "clinica-serena",
+      "name": "Clínica Serena",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#0A6455",
+          "dark": "#4FD1B5"
+        },
+        "secondary": {
+          "light": "#45664A",
+          "dark": "#A8C3A0"
+        },
+        "accent": {
+          "light": "#9F4226",
+          "dark": "#F0A488"
+        },
+        "background": {
+          "light": "#D0DCD5",
+          "dark": "#0A1712"
+        },
+        "surface": {
+          "light": "#EDF7F1",
+          "dark": "#1C2E26"
+        },
+        "textPrimary": {
+          "light": "#14261E",
+          "dark": "#EDF6F0"
+        }
+      }
+    },
+    {
+      "id": "tinta-papel",
+      "name": "Tinta & Papel",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#21344A",
+          "dark": "#B9C6D6"
+        },
+        "secondary": {
+          "light": "#7E2A3C",
+          "dark": "#E8A0B0"
+        },
+        "accent": {
+          "light": "#785A11",
+          "dark": "#E3C078"
+        },
+        "background": {
+          "light": "#E0D9CA",
+          "dark": "#16130F"
+        },
+        "surface": {
+          "light": "#FCF4E4",
+          "dark": "#2E2922"
+        },
+        "textPrimary": {
+          "light": "#211C15",
+          "dark": "#F5EFE3"
+        }
+      }
+    },
+    {
+      "id": "acesso-total",
+      "name": "Acesso Total",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#2B1B9E",
+          "dark": "#B3A6FF"
+        },
+        "secondary": {
+          "light": "#7A1450",
+          "dark": "#FF9EC6"
+        },
+        "accent": {
+          "light": "#00594F",
+          "dark": "#5FE3C8"
+        },
+        "background": {
+          "light": "#D9D9D7",
+          "dark": "#0A0A0C"
+        },
+        "surface": {
+          "light": "#F4F4F2",
+          "dark": "#242429"
+        },
+        "textPrimary": {
+          "light": "#0A0A0C",
+          "dark": "#F7F7F5"
+        }
+      }
+    },
+    {
+      "id": "terra-firme",
+      "name": "Terra Firme",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#9A3B1C",
+          "dark": "#F09A72"
+        },
+        "secondary": {
+          "light": "#4F6128",
+          "dark": "#B5C98A"
+        },
+        "accent": {
+          "light": "#7F5606",
+          "dark": "#F0D060"
+        },
+        "background": {
+          "light": "#E2D7C8",
+          "dark": "#1A110B"
+        },
+        "surface": {
+          "light": "#FFF2E3",
+          "dark": "#35261E"
+        },
+        "textPrimary": {
+          "light": "#2A1B12",
+          "dark": "#F8EFE4"
+        }
+      }
+    },
+    {
+      "id": "prata-glacial",
+      "name": "Prata Glacial",
+      "collection": "renewed",
+      "tokens": {
+        "primary": {
+          "light": "#1D5A7A",
+          "dark": "#7FD4E0"
+        },
+        "secondary": {
+          "light": "#426374",
+          "dark": "#B9C9D6"
+        },
+        "accent": {
+          "light": "#57419E",
+          "dark": "#B3A6FF"
+        },
+        "background": {
+          "light": "#CFDCE2",
+          "dark": "#0A1218"
+        },
+        "surface": {
+          "light": "#EEF6FA",
+          "dark": "#1D2A34"
+        },
+        "textPrimary": {
+          "light": "#12222E",
+          "dark": "#EEF5FA"
+        }
+      }
+    },
+    {
+      "id": "classica-aurora",
+      "name": "Aurora",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#F6F6F4",
+          "dark": "#0E1013"
+        },
+        "surface": {
+          "light": "#DDDADB",
+          "dark": "#25272D"
+        },
+        "primary": {
+          "light": "#AB390C",
+          "dark": "#FF6B3D"
+        },
+        "secondary": {
+          "light": "#0A697B",
+          "dark": "#2DD4BF"
+        },
+        "accent": {
+          "light": "#7436DE",
+          "dark": "#C4B5FD"
+        },
+        "textPrimary": {
+          "light": "#16181D",
+          "dark": "#F4F5F7"
+        }
+      }
+    },
+    {
+      "id": "classica-oceano",
+      "name": "Oceano",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#E0F2FE",
+          "dark": "#051826"
+        },
+        "surface": {
+          "light": "#C6D7E3",
+          "dark": "#132E42"
+        },
+        "primary": {
+          "light": "#1D4ED8",
+          "dark": "#93C5FD"
+        },
+        "secondary": {
+          "light": "#0D6760",
+          "dark": "#5EEAD4"
+        },
+        "accent": {
+          "light": "#954507",
+          "dark": "#FCD34D"
+        },
+        "textPrimary": {
+          "light": "#0A2540",
+          "dark": "#EAF6FD"
+        }
+      }
+    },
+    {
+      "id": "classica-por-do-sol",
+      "name": "Pôr do Sol",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#FFF3E4",
+          "dark": "#1D0D12"
+        },
+        "surface": {
+          "light": "#E5D9CA",
+          "dark": "#3B2129"
+        },
+        "primary": {
+          "light": "#BA2020",
+          "dark": "#FCA5A5"
+        },
+        "secondary": {
+          "light": "#B42062",
+          "dark": "#F9A8D4"
+        },
+        "accent": {
+          "light": "#842ED3",
+          "dark": "#D8B4FE"
+        },
+        "textPrimary": {
+          "light": "#2A1208",
+          "dark": "#FFF4E8"
+        }
+      }
+    },
+    {
+      "id": "classica-floresta",
+      "name": "Floresta",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#F1F6EC",
+          "dark": "#0B140C"
+        },
+        "surface": {
+          "light": "#D6DBD1",
+          "dark": "#1E2C1F"
+        },
+        "primary": {
+          "light": "#14532D",
+          "dark": "#4ADE80"
+        },
+        "secondary": {
+          "light": "#3F6212",
+          "dark": "#A3E635"
+        },
+        "accent": {
+          "light": "#854D0E",
+          "dark": "#FDE68A"
+        },
+        "textPrimary": {
+          "light": "#122B18",
+          "dark": "#EFFAF0"
+        }
+      }
+    },
+    {
+      "id": "classica-terracota",
+      "name": "Terracota",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#FAF1EC",
+          "dark": "#1C100D"
+        },
+        "surface": {
+          "light": "#E0D7D2",
+          "dark": "#37241F"
+        },
+        "primary": {
+          "light": "#8A3324",
+          "dark": "#E88A6A"
+        },
+        "secondary": {
+          "light": "#2F5D62",
+          "dark": "#8FC1C9"
+        },
+        "accent": {
+          "light": "#7E2A3C",
+          "dark": "#E8A0B0"
+        },
+        "textPrimary": {
+          "light": "#2E1A14",
+          "dark": "#FAEFE9"
+        }
+      }
+    },
+    {
+      "id": "classica-menta",
+      "name": "Menta",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#ECFDF5",
+          "dark": "#061712"
+        },
+        "surface": {
+          "light": "#D1E2DA",
+          "dark": "#1A2F28"
+        },
+        "primary": {
+          "light": "#04704E",
+          "dark": "#6EE7B7"
+        },
+        "secondary": {
+          "light": "#02679B",
+          "dark": "#7DD3FC"
+        },
+        "accent": {
+          "light": "#446D0D",
+          "dark": "#BEF264"
+        },
+        "textPrimary": {
+          "light": "#06392B",
+          "dark": "#E6FFF5"
+        }
+      }
+    },
+    {
+      "id": "classica-cereja",
+      "name": "Cereja",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#FFF1F3",
+          "dark": "#1A070D"
+        },
+        "surface": {
+          "light": "#E5D7D9",
+          "dark": "#3A1E26"
+        },
+        "primary": {
+          "light": "#9F1239",
+          "dark": "#FB7185"
+        },
+        "secondary": {
+          "light": "#701A3A",
+          "dark": "#F472B6"
+        },
+        "accent": {
+          "light": "#166534",
+          "dark": "#86EFAC"
+        },
+        "textPrimary": {
+          "light": "#2B0A14",
+          "dark": "#FFF0F3"
+        }
+      }
+    },
+    {
+      "id": "classica-grafite",
+      "name": "Grafite",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#F0F0F0",
+          "dark": "#0C0C0D"
+        },
+        "surface": {
+          "light": "#D5D5D5",
+          "dark": "#252527"
+        },
+        "primary": {
+          "light": "#27272A",
+          "dark": "#E4E4E7"
+        },
+        "secondary": {
+          "light": "#52525B",
+          "dark": "#A1A1AA"
+        },
+        "accent": {
+          "light": "#A5370A",
+          "dark": "#FB923C"
+        },
+        "textPrimary": {
+          "light": "#141416",
+          "dark": "#F7F7F8"
+        }
+      }
+    },
+    {
+      "id": "classica-dourado",
+      "name": "Dourado",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#FBF6E9",
+          "dark": "#120E05"
+        },
+        "surface": {
+          "light": "#E0DBCE",
+          "dark": "#2C2619"
+        },
+        "primary": {
+          "light": "#795B04",
+          "dark": "#F5C542"
+        },
+        "secondary": {
+          "light": "#292524",
+          "dark": "#D6D3CD"
+        },
+        "accent": {
+          "light": "#7F1D1D",
+          "dark": "#FCA5A5"
+        },
+        "textPrimary": {
+          "light": "#211A08",
+          "dark": "#FBF3DC"
+        }
+      }
+    },
+    {
+      "id": "classica-noite-violeta",
+      "name": "Noite Violeta",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#E9E0FF",
+          "dark": "#1B1035"
+        },
+        "surface": {
+          "light": "#D0C7E6",
+          "dark": "#2F254C"
+        },
+        "primary": {
+          "light": "#4C1D95",
+          "dark": "#A78BFA"
+        },
+        "secondary": {
+          "light": "#3730A3",
+          "dark": "#A5B4FC"
+        },
+        "accent": {
+          "light": "#92199E",
+          "dark": "#F0ABFC"
+        },
+        "textPrimary": {
+          "light": "#1B1035",
+          "dark": "#F1EAFF"
+        }
+      }
+    },
+    {
+      "id": "mono-violeta",
+      "name": "Mono Violeta",
+      "collection": "classic",
+      "tokens": {
+        "primary": {
+          "light": "#6D28D9",
+          "dark": "#B79CFF"
+        },
+        "secondary": {
+          "light": "#86198F",
+          "dark": "#F0A6FF"
+        },
+        "accent": {
+          "light": "#4338CA",
+          "dark": "#8EA2FF"
+        },
+        "background": {
+          "light": "#F6F2FC",
+          "dark": "#150E26"
+        },
+        "surface": {
+          "light": "#DBD7E1",
+          "dark": "#2C2345"
+        },
+        "textPrimary": {
+          "light": "#221133",
+          "dark": "#F5F0FF"
+        }
+      }
+    },
+    {
+      "id": "classica-aqua-splash",
+      "name": "Aqua Splash",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#D9F2F7",
+          "dark": "#06202E"
+        },
+        "surface": {
+          "light": "#BFD7DC",
+          "dark": "#143446"
+        },
+        "primary": {
+          "light": "#0C637A",
+          "dark": "#67E8F9"
+        },
+        "secondary": {
+          "light": "#035F92",
+          "dark": "#7DD3FC"
+        },
+        "accent": {
+          "light": "#9A3412",
+          "dark": "#FDBA74"
+        },
+        "textPrimary": {
+          "light": "#062A3A",
+          "dark": "#EAF9FD"
+        }
+      }
+    },
+    {
+      "id": "classica-night-vice-city",
+      "name": "Night Vice City",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#F3E8FF",
+          "dark": "#200A38"
+        },
+        "surface": {
+          "light": "#D9CEE5",
+          "dark": "#34224D"
+        },
+        "primary": {
+          "light": "#6E33D2",
+          "dark": "#D8B4FE"
+        },
+        "secondary": {
+          "light": "#991AA5",
+          "dark": "#F0ABFC"
+        },
+        "accent": {
+          "light": "#056379",
+          "dark": "#67E8F9"
+        },
+        "textPrimary": {
+          "light": "#240038",
+          "dark": "#FFF1DC"
+        }
+      }
+    },
+    {
+      "id": "classica-lavanda",
+      "name": "Lavanda",
+      "collection": "classic",
+      "tokens": {
+        "background": {
+          "light": "#F8F5FF",
+          "dark": "#14101F"
+        },
+        "surface": {
+          "light": "#DDDAE3",
+          "dark": "#2B253D"
+        },
+        "primary": {
+          "light": "#6C50A6",
+          "dark": "#CDB4F6"
+        },
+        "secondary": {
+          "light": "#476189",
+          "dark": "#A9C6F5"
+        },
+        "accent": {
+          "light": "#92485F",
+          "dark": "#F6B8CC"
+        },
+        "textPrimary": {
+          "light": "#2A2140",
+          "dark": "#F6F1FF"
+        }
+      }
+    }
+  ]
+}

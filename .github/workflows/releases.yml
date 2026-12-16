@@ -1,0 +1,109 @@
+name: Publish macOS DMG
+
+on:
+  workflow_run:
+    workflows: ["VibeUI CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vibeui-releases
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out tested revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Read version from Info.plist
+        id: version
+        shell: bash
+        run: |
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)"
+          build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Info.plist)"
+          if [[ -z "$version" || -z "$build" ]]; then
+            echo "Versao ou build vazios no Info.plist"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Publicando VibeUI $version (build $build), tag v$version"
+
+      - name: Skip if release already exists
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release $TAG_NAME ja existe; nada a publicar."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run pattern verification and harness
+        if: steps.existing.outputs.exists != 'true'
+        run: |
+          ./Scripts/verify-patterns.sh
+          ./Scripts/harness/run-harness.sh
+
+      - name: Build app
+        if: steps.existing.outputs.exists != 'true'
+        run: ./Scripts/package-app.sh
+
+      - name: Install create-dmg
+        if: steps.existing.outputs.exists != 'true'
+        run: brew install create-dmg
+
+      - name: Build DMG
+        if: steps.existing.outputs.exists != 'true'
+        run: ./Scripts/make-dmg.sh
+
+      - name: Verify DMG contents and version
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          MOUNT_POINT="$(mktemp -d)"
+          hdiutil attach "dist/VibeUI-macOS.dmg" -readonly -nobrowse -mountpoint "$MOUNT_POINT"
+          trap 'hdiutil detach "$MOUNT_POINT" || true' EXIT
+          test -d "$MOUNT_POINT/VibeUI.app"
+          lipo -archs "$MOUNT_POINT/VibeUI.app/Contents/MacOS/VibeUI" | tee /tmp/vibeui-release-archs.txt
+          grep -qw arm64 /tmp/vibeui-release-archs.txt
+          grep -qw x86_64 /tmp/vibeui-release-archs.txt
+          file "$MOUNT_POINT/VibeUI.app/Contents/MacOS/VibeUI"
+          test -L "$MOUNT_POINT/Applications"
+          test -f "$MOUNT_POINT/.DS_Store"
+          ls "$MOUNT_POINT/.background" | grep -qi '\.png$'
+          DMG_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$MOUNT_POINT/VibeUI.app/Contents/Info.plist")"
+          if [[ "$DMG_VERSION" != "$APP_VERSION" ]]; then
+            echo "DMG version $DMG_VERSION does not match Info.plist version $APP_VERSION"
+            exit 1
+          fi
+          echo "DMG OK: VibeUI.app $DMG_VERSION + atalho para Applications"
+
+      - name: Publish versioned GitHub release
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.version.outputs.tag }}
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh release create "$TAG_NAME" \
+            "dist/VibeUI-macOS.dmg" \
+            --target "$TARGET_SHA" \
+            --title "VibeUI $TAG_NAME" \
+            --generate-notes
